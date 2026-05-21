@@ -1,0 +1,11 @@
+[Unit]
+Description=HostMate privileged execution socket
+
+[Socket]
+ListenStream=/run/hostmate-exec.sock
+SocketGroup=hostmate
+SocketMode=0660
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove|deconfigure)
+        systemctl disable --now hostmate-maintenance.timer hostmate-web.service hostmate-exec.socket >/dev/null 2>&1 || true
+        ;;
+esac
+
+#DEBHELPER#

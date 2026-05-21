@@ -1,0 +1,21 @@
+[Unit]
+Description=Run HostMate scheduled maintenance
+After=network.target
+
+[Service]
+Type=oneshot
+User=root
+Group=hostmate
+UMask=0007
+SuccessExitStatus=TEMPFAIL
+Environment=HOSTMATE_CONFIG_PATH=/etc/hostmate/config.yaml
+Environment=HOSTMATE_DATA_DIR=/var/lib/hostmate
+Environment=HOSTMATE_LOG_DIR=/var/log/hostmate
+ExecStart=/opt/hostmate/venv/bin/hostmate-maintenance
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictRealtime=yes
+SystemCallArchitectures=native
+LockPersonality=yes

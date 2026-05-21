@@ -1,0 +1,9 @@
+{
+  "current_branch_public_safe": true,
+  "decision": "sanitized-export-preview",
+  "notes": [
+    "This generated tree excludes private live VPS trial evidence.",
+    "It is a preview artifact, not a GitHub visibility change."
+  ],
+  "schema": "hostmate.public-evidence-decision.v1"
+}

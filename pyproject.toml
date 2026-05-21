@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hostmate"
+version = "0.1.0"
+description = "Private self-hosted AI ops assistant for Debian and Ubuntu VPS hosts"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "argon2-cffi>=25.1.0",
+  "fastapi>=0.115.0",
+  "jinja2>=3.1.4",
+  "pydantic>=2.11.0",
+  "python-multipart>=0.0.27",
+  "pyyaml>=6.0.2",
+  "uvicorn>=0.34.0",
+]
+
+[project.optional-dependencies]
+llm = [
+  "openai>=1.79.0",
+]
+dev = [
+  "httpx>=0.28.1",
+  "openai>=1.79.0",
+  "paramiko>=3.5.1",
+  "pip-audit>=2.10.0",
+  "pytest>=8.3.5",
+]
+
+[project.scripts]
+hostmate = "hostmate.cli:main"
+hostmate-auth = "hostmate.cli:run_auth"
+hostmate-web = "hostmate.cli:run_web"
+hostmate-maintenance = "hostmate.cli:run_maintenance"
+hostmate-facts = "hostmate.cli:print_facts"
+hostmate-audit-export = "hostmate.cli:run_audit_export"
+hostmate-support-bundle = "hostmate.cli:run_support_bundle"
+hostmate-doctor = "hostmate.cli:run_doctor"
+hostmate-update-check = "hostmate.cli:run_update_check"
+hostmate-update-prepare = "hostmate.cli:run_update_prepare"
+hostmate-update-plan-install = "hostmate.cli:run_update_plan_install"
+hostmate-update-install = "hostmate.cli:run_update_install"
+hostmate-update-verify-install = "hostmate.cli:run_update_verify_install"
+hostmate-render-assets = "hostmate.cli:render_linux_assets"
+hostmate-exec-broker = "hostmate.cli:run_privileged_exec_broker"
+hostmate-apply-request = "hostmate.cli:run_apply_privileged_request"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/hostmate/static" = ["static/dashboard.js", "static/style.css"]
+"share/hostmate/templates" = [
+  "templates/actions.html",
+  "templates/base.html",
+  "templates/dashboard.html",
+  "templates/diagnostics.html",
+  "templates/login.html",
+  "templates/maintenance.html",
+  "templates/onboarding.html",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

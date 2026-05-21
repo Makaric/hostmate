@@ -1,0 +1,27 @@
+#!/usr/bin/make -f
+
+WHEELHOUSE := $(CURDIR)/debian/.wheelhouse
+WHEEL_REQS := $(CURDIR)/debian/hostmate-venv.requirements.txt
+WHEEL_LOCK := $(CURDIR)/debian/hostmate-venv.lock.txt
+
+%:
+	dh $@
+
+override_dh_clean:
+	rm -rf $(WHEELHOUSE)
+	dh_clean
+
+override_dh_auto_build:
+	rm -rf $(WHEELHOUSE)
+	mkdir -p $(WHEELHOUSE)
+	python3 -m pip download --dest $(WHEELHOUSE) --require-hashes --only-binary=:all: --implementation cp --platform manylinux_2_17_x86_64 --python-version 3.11 --abi cp311 -r $(WHEEL_LOCK)
+	python3 -m pip download --dest $(WHEELHOUSE) --require-hashes --only-binary=:all: --implementation cp --platform manylinux_2_17_x86_64 --python-version 3.12 --abi cp312 -r $(WHEEL_LOCK)
+	python3 -m pip wheel --no-deps --wheel-dir $(WHEELHOUSE) .
+
+override_dh_installsystemd:
+	dh_installsystemd hostmate-exec.socket
+	dh_installsystemd --no-enable --no-start hostmate-web.service hostmate-maintenance.timer
+
+override_dh_fixperms:
+	dh_fixperms
+	chmod 0755 debian/hostmate/usr/share/hostmate/install.sh debian/hostmate/usr/share/hostmate/uninstall.sh

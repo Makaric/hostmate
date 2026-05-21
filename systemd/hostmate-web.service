@@ -1,0 +1,36 @@
+[Unit]
+Description=HostMate web UI
+After=network.target
+
+[Service]
+Type=simple
+User=hostmate
+Group=hostmate
+UMask=0007
+WorkingDirectory=/var/lib/hostmate
+Environment=HOSTMATE_CONFIG_PATH=/etc/hostmate/config.yaml
+Environment=HOSTMATE_DATA_DIR=/var/lib/hostmate
+Environment=HOSTMATE_LOG_DIR=/var/log/hostmate
+Environment=HOSTMATE_WEB_AUTH_REQUIRED=0
+ExecStart=/opt/hostmate/venv/bin/hostmate-web
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/hostmate /var/lib/hostmate /var/log/hostmate
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

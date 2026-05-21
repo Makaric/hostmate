@@ -1,0 +1,51 @@
+{
+  "blockers": [],
+  "export_repo": {
+    "branch": "main",
+    "commit_count": 1,
+    "remote_count": 0,
+    "validation": {
+      "finding_count": 0,
+      "status": "valid",
+      "valid_public_export": true
+    }
+  },
+  "live_secret_scan": {
+    "clean": true,
+    "requested_mode": "docker",
+    "required": true,
+    "resolved_mode": "docker",
+    "scans": [
+      {
+        "commits_scanned": null,
+        "kind": "filesystem",
+        "leaks_found": false,
+        "returncode": 0,
+        "tool": "gitleaks"
+      },
+      {
+        "commits_scanned": 1,
+        "kind": "history",
+        "leaks_found": false,
+        "returncode": 0,
+        "tool": "gitleaks"
+      }
+    ],
+    "status": "clean"
+  },
+  "manual_gates": [
+    "maintainer confirms chosen license",
+    "maintainer confirms public README positioning",
+    "maintainer confirms private beta release assets can remain private or are replaced",
+    "maintainer confirms security reporting path is active"
+  ],
+  "public_readiness": {
+    "blockers": [],
+    "ready_for_public_visibility": true,
+    "status": "ready"
+  },
+  "publication_performed": false,
+  "ready_for_public_visibility": true,
+  "schema": "hostmate.public-visibility-evidence.v1",
+  "status": "ready"
+}

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove|purge)
+        rm -rf /opt/hostmate/venv /opt/hostmate/venvs
+        rmdir /opt/hostmate >/dev/null 2>&1 || true
+        ;;
+esac
+
+#DEBHELPER#

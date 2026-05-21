@@ -1,0 +1,22 @@
+[Unit]
+Description=HostMate privileged request %i
+
+[Service]
+Type=oneshot
+User=root
+Group=hostmate
+UMask=0007
+RuntimeDirectory=hostmate
+RuntimeDirectoryMode=0770
+RuntimeDirectoryPreserve=yes
+Environment=HOSTMATE_CONFIG_PATH=/etc/hostmate/config.yaml
+Environment=HOSTMATE_DATA_DIR=/var/lib/hostmate
+Environment=HOSTMATE_LOG_DIR=/var/log/hostmate
+ExecStart=/opt/hostmate/venv/bin/hostmate-apply-request %i
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictRealtime=yes
+SystemCallArchitectures=native
+LockPersonality=yes

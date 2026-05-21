@@ -1,0 +1,12 @@
+Source: hostmate
+Section: admin
+Priority: optional
+Maintainer: HostMate <ops@example.invalid>
+Build-Depends: debhelper-compat (= 13), python3-pip
+Standards-Version: 4.7.0
+
+Package: hostmate
+Architecture: any
+Depends: ${misc:Depends}, python3, python3-venv, adduser, ca-certificates, iproute2, gpgv
+Description: Private self-hosted AI ops assistant for Debian and Ubuntu VPS hosts
+ HostMate provides a private web UI, typed maintenance actions, and audit logging.

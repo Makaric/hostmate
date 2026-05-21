@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HostMate</title>
+    <link rel="stylesheet" href="/static/style.css?v={{ asset_versions.style_css }}">
+  </head>
+  <body{% if insecure_local_mode %} data-insecure-local-mode="true"{% endif %}>
+    {% if insecure_local_mode %}
+    <div class="shell-insecure-banner" role="alert" aria-live="polite">
+      <strong>INSECURE LOCAL MODE</strong>
+      <span>Authentication is disabled. Acceptable for loopback-only private beta only. Remote deployments must enable <code>--auth-required</code>.</span>
+    </div>
+    {% endif %}
+    <header class="shell-header">
+      <a class="shell-brand" href="/" aria-label="HostMate dashboard home">
+        <span class="shell-brand-mark">HM</span>
+        <span>
+          <strong>HostMate</strong>
+          <small data-i18n="brand.subtitle">Private AI ops assistant for Debian and Ubuntu VPS hosts</small>
+        </span>
+      </a>
+      <nav class="shell-nav">
+        <a href="/" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="/diagnostics" data-i18n="nav.diagnostics">Diagnostics</a>
+        <a href="/actions" data-i18n="nav.actions">Actions</a>
+        <a href="/maintenance" data-i18n="nav.maintenance">Maintenance & Audit</a>
+      </nav>
+      <div class="shell-controls">
+        <div class="theme-switcher" aria-label="Theme selector">
+          <button type="button" data-theme-choice="blueprint" data-i18n="theme.blueprint">Blueprint</button>
+          <button type="button" data-theme-choice="dusk" data-i18n="theme.dusk">Dusk</button>
+          <button type="button" data-theme-choice="dark" data-i18n="theme.dark">Dark</button>
+        </div>
+        <div class="language-switcher" aria-label="Language selector">
+          <button type="button" data-language-choice="en">EN</button>
+          <button type="button" data-language-choice="ru">RU</button>
+        </div>
+      </div>
+    </header>
+    <main class="layout">
+      {% block content %}{% endblock %}
+    </main>
+    <script src="/static/dashboard.js?v={{ asset_versions.dashboard_js }}" defer></script>
+  </body>
+</html>

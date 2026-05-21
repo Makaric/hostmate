@@ -1,0 +1,14 @@
+bind_host: 127.0.0.1
+bind_port: 8765
+operation_mode: propose
+maintenance_profile: security-first
+maintenance_interval: 72h
+journald_max_use: 500M
+journald_keep_free: 200M
+oversized_log_threshold_bytes: 104857600
+llm_enabled: false
+openai_model: gpt-5.4-mini
+openai_api_key: null
+tailscale_hint: true
+onboarding_complete: false
+

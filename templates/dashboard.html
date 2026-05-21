@@ -1,0 +1,716 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="blueprint-dashboard" data-dashboard-interactive>
+<section class="mission-strip" id="operator-summary" aria-label="HostMate host summary">
+  <article class="mission-panel" data-topology-node="operator-summary">
+    <span class="sequence-label">01</span>
+    <p class="blueprint-kicker" data-i18n="mission.kicker">Operator console / VPS maintenance boundary</p>
+    <h2>{{ facts.host }}</h2>
+    <p class="mission-line">
+      <span class="mission-line-item">
+        <span data-i18n="label.mode">Mode:</span>
+        <strong>{{ settings.operation_mode.value }}</strong>
+      </span>
+      <span class="mission-line-item">
+        <span data-i18n="label.policy">policy:</span>
+        <strong>{{ settings.control_level.value }} / {{ settings.maintenance_profile.value }} every {{ settings.maintenance_interval.value }}</strong>
+      </span>
+      <span class="mission-line-item">
+        <span data-i18n="label.currentRun">current run:</span>
+        <strong data-i18n="status.{{ maintenance_readiness.status }}">{{ maintenance_readiness.status }}</strong>
+      </span>
+    </p>
+  </article>
+  <article class="mission-metric" data-topology-node="maintenance-readiness">
+    <span class="sequence-label">02</span>
+    <span data-i18n="metric.readiness">Readiness</span>
+    <strong data-i18n="status.{{ maintenance_readiness.status }}">{{ maintenance_readiness.status }}</strong>
+    <small>{{ maintenance_readiness.blocker_count }} <span data-i18n="unit.blockers">blockers</span> / {{ maintenance_readiness.review_count }} <span data-i18n="unit.reviews">reviews</span></small>
+    <a class="topology-link" href="#maintenance-readiness" data-i18n="topology.openReadiness">Open readiness</a>
+  </article>
+  <article class="mission-metric" data-topology-node="package-awareness">
+    <span class="sequence-label">03</span>
+    <span data-i18n="metric.packages">Packages</span>
+    <strong>{{ facts.package_state.pending_updates }} <span data-i18n="unit.pending">pending</span></strong>
+    <small>{{ facts.package_state.package_manager }}</small>
+    <a class="topology-link" href="#package-awareness" data-i18n="topology.openPackages">Open packages</a>
+  </article>
+  <article class="mission-metric" data-topology-node="host-state">
+    <span class="sequence-label">04</span>
+    <span data-i18n="metric.hostState">Host state</span>
+    <strong data-i18n="{{ 'status.reboot' if facts.package_state.reboot_required else 'status.stable' }}">{{ "Reboot" if facts.package_state.reboot_required else "Stable" }}</strong>
+    <small>{{ host_health.failed_unit_count }} <span data-i18n="unit.failedUnits">failed units</span></small>
+    <a class="topology-link" href="#host-state" data-i18n="topology.openHost">Open host</a>
+  </article>
+  <article class="mission-metric" data-topology-node="detected-surfaces">
+    <span class="sequence-label">05</span>
+    <span data-i18n="metric.boundary">Boundary</span>
+    <strong data-i18n="{{ 'status.executeReady' if facts.supported_for_execute else 'status.observeOnly' }}">{{ "execute-ready" if facts.supported_for_execute else "observe-only" }}</strong>
+    <small data-i18n="metric.noAdjacentMutation">No adjacent mutation by default</small>
+    <a class="topology-link" href="#detected-surfaces" data-i18n="topology.openSurfaces">Open surfaces</a>
+  </article>
+</section>
+
+<section class="blueprint-command" id="control-topology" aria-label="HostMate control topology">
+  <div class="blueprint-frame">
+    <div class="blueprint-corner blueprint-corner-tl"></div>
+    <div class="blueprint-corner blueprint-corner-tr"></div>
+    <div class="blueprint-corner blueprint-corner-bl"></div>
+    <div class="blueprint-corner blueprint-corner-br"></div>
+    <div class="blueprint-plate">
+      <span class="sequence-label">06</span>
+      <p class="blueprint-kicker" data-i18n="blueprint.kicker">HostMate operator schematic</p>
+      <h2>{{ facts.host }}</h2>
+      <p>{{ facts.distro.pretty_name }} | {{ settings.operation_mode.value }} mode | {{ settings.control_level.value }} control | {{ settings.maintenance_profile.value }} profile</p>
+    </div>
+    <svg class="blueprint-map" viewBox="0 0 760 430" role="img" aria-labelledby="map-title map-desc">
+      <title id="map-title">HostMate host control schematic</title>
+      <desc id="map-desc">A blueprint-style overview of HostMate facts, package state, audit trail, actions, and host surfaces.</desc>
+      <defs>
+        <radialGradient id="map-core-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ff8a3d" stop-opacity="0.82" />
+          <stop offset="0.42" stop-color="#0891b2" stop-opacity="0.3" />
+          <stop offset="1" stop-color="#0b3f78" stop-opacity="0" />
+        </radialGradient>
+        <filter id="map-soft-glow">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <rect x="18" y="18" width="724" height="394" rx="2" class="blueprint-line blueprint-line-dim" />
+      <path d="M42 42 H180 M42 42 V128 M718 42 H590 M718 42 V128 M42 388 H180 M42 388 V302 M718 388 H590 M718 388 V302" class="blueprint-line blueprint-line-strong" />
+
+      <g class="blueprint-dimension">
+        <path d="M78 96 V334" />
+        <path d="M64 96 H92 M64 334 H92" />
+        <text x="64" y="220" transform="rotate(-90 64 220)">OBSERVATION</text>
+        <path d="M192 356 H562" />
+        <path d="M192 342 V370 M562 342 V370" />
+        <text x="348" y="382">CONTROL SURFACE</text>
+      </g>
+
+      <circle cx="380" cy="202" r="122" fill="url(#map-core-glow)" />
+      <g class="blueprint-orbit" filter="url(#map-soft-glow)">
+        <circle cx="380" cy="202" r="88" />
+        <circle cx="380" cy="202" r="66" />
+        <path d="M292 202 H242 M468 202 H518 M380 114 V70 M380 290 V334" />
+      </g>
+
+      <g class="blueprint-core">
+        <rect x="310" y="156" width="140" height="92" rx="14" />
+        <text x="380" y="192">HOSTMATE</text>
+        <text x="380" y="218">{{ settings.operation_mode.value }}</text>
+      </g>
+
+      <g class="blueprint-node" transform="translate(102 86)">
+        <rect width="170" height="72" rx="10" />
+        <text x="16" y="28">FACTS</text>
+        <text x="16" y="52">{{ facts.observation.state_token[:18] }}</text>
+      </g>
+      <g class="blueprint-node" transform="translate(488 86)">
+        <rect width="170" height="72" rx="10" />
+        <text x="16" y="28">PACKAGES</text>
+        <text x="16" y="52">{{ facts.package_state.pending_updates }} pending</text>
+      </g>
+      <g class="blueprint-node" transform="translate(102 258)">
+        <rect width="170" height="72" rx="10" />
+        <text x="16" y="28">SURFACES</text>
+        <text x="16" y="52">{{ surface_posture.active_count }} active / {{ surface_posture.total_present }} present</text>
+      </g>
+      <g class="blueprint-node" transform="translate(488 258)">
+        <rect width="170" height="72" rx="10" />
+        <text x="16" y="28">AUDIT</text>
+        <text x="16" y="52">{{ audit_entries|length }} recent</text>
+      </g>
+
+      <path d="M272 122 C314 126 318 158 336 174 M488 122 C446 126 442 158 424 174 M272 294 C314 288 318 246 336 230 M488 294 C446 288 442 246 424 230" class="blueprint-line blueprint-line-data" />
+    </svg>
+  </div>
+
+  <aside class="hud-stack" data-dnd-group="hostmate-hud" aria-label="HostMate command status">
+    <div class="hud-stack-header" data-topology-node="hud-stack">
+      <span class="sequence-label">07</span>
+      <span data-i18n="hud.title">Right HUD stack</span>
+      <p data-i18n="hud.help">Drag cards to reprioritize the operator view. Order is saved locally for this browser.</p>
+    </div>
+    <div class="hud-card hud-card-hot" data-dnd-card="readiness" data-topology-node="maintenance-readiness" draggable="true" tabindex="0">
+      <span class="sequence-label">08</span>
+      <span data-i18n="metric.readiness">Readiness</span>
+      <strong data-i18n="status.{{ maintenance_readiness.status }}">{{ maintenance_readiness.status }}</strong>
+      <p>{{ maintenance_readiness.blocker_count }} <span data-i18n="unit.blockers">blockers</span> / {{ maintenance_readiness.review_count }} <span data-i18n="unit.reviews">reviews</span></p>
+      <a class="topology-link" href="#maintenance-readiness" data-i18n="topology.openReadiness">Open readiness</a>
+    </div>
+    <div class="hud-card" data-dnd-card="inbox" data-topology-node="operator-inbox" draggable="true" tabindex="0">
+      <span class="sequence-label">09</span>
+      <span data-i18n="metric.inbox">Inbox</span>
+      <strong>{{ operator_inbox.blocked_count }} <span data-i18n="unit.blocked">blocked</span></strong>
+      <p>{{ operator_inbox.changed_count }} <span data-i18n="unit.changed">changed</span> / {{ operator_inbox.review_count }} <span data-i18n="unit.review">review</span> / {{ operator_inbox.watch_count }} <span data-i18n="unit.watch">watch</span></p>
+      <a class="topology-link" href="#operator-inbox" data-i18n="topology.openInbox">Open inbox</a>
+    </div>
+    <div class="hud-card" data-dnd-card="host-state" data-topology-node="host-state" draggable="true" tabindex="0">
+      <span class="sequence-label">10</span>
+      <span data-i18n="metric.hostState">Host state</span>
+      <strong data-i18n="{{ 'status.reboot' if facts.package_state.reboot_required else 'status.stable' }}">{{ "Reboot" if facts.package_state.reboot_required else "Stable" }}</strong>
+      <p>{{ facts.package_state.pending_updates }} <span data-i18n="unit.updates">updates</span> / {{ host_health.failed_unit_count }} <span data-i18n="unit.failedUnits">failed units</span></p>
+      <a class="topology-link" href="#host-state" data-i18n="topology.openHost">Open host</a>
+    </div>
+    <div class="hud-card" data-dnd-card="execution-boundary" data-topology-node="detected-surfaces" draggable="true" tabindex="0">
+      <span class="sequence-label">11</span>
+      <span data-i18n="metric.executionBoundary">Execution boundary</span>
+      <strong data-i18n="{{ 'status.executeReady' if facts.supported_for_execute else 'status.observeOnly' }}">{{ "execute-ready" if facts.supported_for_execute else "observe-only" }}</strong>
+      <p data-i18n="hud.executionBoundaryCopy">Never mutates adjacent services without scoped approval.</p>
+      <a class="topology-link" href="#detected-surfaces" data-i18n="topology.openSurfaces">Open surfaces</a>
+    </div>
+    <button class="hud-reset" type="button" data-reset-layout="hostmate-hud" data-i18n="hud.reset">Reset HUD order</button>
+  </aside>
+</section>
+
+<section class="card hero dashboard-legacy-hero" id="host-state" data-topology-node="host-state">
+  <div>
+    <span class="sequence-label">12</span>
+    <p class="eyebrow">{{ facts.distro.pretty_name }}</p>
+    <h2>{{ facts.host }}</h2>
+    <p>
+      <span data-i18n="common.mode">Mode</span>:
+      <strong>{{ settings.operation_mode.value }}</strong> |
+      <span data-i18n="common.control">Control</span>:
+      <strong>{{ settings.control_level.value }}</strong> |
+      <span data-i18n="common.maintenance">Maintenance</span>:
+      <strong>{{ settings.maintenance_profile.value }}</strong>
+      <span data-i18n="common.every">every</span>
+      <strong>{{ settings.maintenance_interval.value }}</strong>
+    </p>
+    <p class="muted"><span data-i18n="common.factsCollectedAt">Facts collected at</span> {{ facts.collected_at.isoformat() }} | <span data-i18n="common.stateToken">State token</span> <code>{{ facts.observation.state_token }}</code></p>
+    {% if not facts.supported_for_execute %}
+    <p class="warning" data-i18n="host.unsupported">This platform is observe-only. HostMate blocks execution on unsupported distros.</p>
+    {% endif %}
+    {% if facts.observation.changed_since_last_observation %}
+    <div class="warning-box">
+      <strong data-i18n="host.changed">Host state changed since HostMate last observed it.</strong>
+      <ul class="flat-list compact-list">
+        {% for reason in facts.observation.change_reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+  <div class="stat-grid">
+    <div class="stat">
+      <span data-i18n="common.pendingUpdates">Pending updates</span>
+      <strong>{{ facts.package_state.pending_updates }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="common.rebootRequired">Reboot required</span>
+      <strong data-i18n="{{ 'common.yes' if facts.package_state.reboot_required else 'common.no' }}">{{ "Yes" if facts.package_state.reboot_required else "No" }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="common.oversizedLogs">Oversized logs</span>
+      <strong>{{ facts.oversized_logs|length }}</strong>
+    </div>
+  </div>
+</section>
+<section class="card" id="maintenance-readiness" data-topology-node="maintenance-readiness">
+  <span class="sequence-label">13</span>
+  <h3 data-i18n="section.maintenanceReadiness">Maintenance readiness</h3>
+  <a class="topology-link" href="#operator-inbox" data-i18n="topology.nextInbox">Next: operator inbox</a>
+  <p class="muted">{{ maintenance_readiness.headline }}</p>
+  <div class="stat-grid compact-stat-grid">
+    <div class="stat">
+      <span data-i18n="common.status">Status</span>
+      <strong data-i18n="status.{{ maintenance_readiness.status }}">{{ maintenance_readiness.status }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="maintenance.blockers">Blockers</span>
+      <strong>{{ maintenance_readiness.blocker_count }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="maintenance.reviews">Reviews</span>
+      <strong>{{ maintenance_readiness.review_count }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="maintenance.scopedRefresh">Scoped refresh</span>
+      <strong data-i18n="{{ 'common.yes' if maintenance_readiness.scoped_metadata_refresh_available else 'common.no' }}">{{ "Yes" if maintenance_readiness.scoped_metadata_refresh_available else "No" }}</strong>
+    </div>
+  </div>
+  {% if maintenance_readiness.items %}
+  <div class="surface-summary-grid">
+    {% for item in maintenance_readiness.items[:4] %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ item.title }}</strong>
+          <div class="muted"><code>{{ item.readiness_id }}</code></div>
+        </div>
+        <span class="pill {% if item.severity == 'blocked' %}pill-bad{% elif item.severity == 'review' %}pill-warn{% else %}pill-neutral{% endif %}">
+          {{ item.severity }}
+        </span>
+      </div>
+      <p>{{ item.summary }}</p>
+      <p><strong data-i18n="maintenance.doNext">Do next:</strong> {{ item.operator_action }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted" data-i18n="maintenance.noReadinessItems">No readiness blockers or review items are visible in this snapshot.</p>
+  {% endif %}
+</section>
+<details class="card collapsible-card collapsible-inbox" id="operator-inbox" data-topology-node="operator-inbox">
+  <summary class="collapsible-summary">
+    <span class="sequence-label">14</span>
+    <span class="collapsible-title" data-i18n="section.operatorInbox">Operator inbox</span>
+    <span class="collapsible-subtitle">{{ operator_inbox.headline }}</span>
+    <span class="collapsible-toggle" data-i18n="collapse.showDetails">Show details</span>
+    <span class="stat-grid compact-stat-grid collapsible-overview">
+      <span class="stat">
+        <span data-i18n="common.changedNow">Changed now</span>
+        <strong>{{ operator_inbox.changed_count }}</strong>
+      </span>
+      <span class="stat">
+        <span data-i18n="common.blockingNow">Blocking now</span>
+        <strong>{{ operator_inbox.blocked_count }}</strong>
+      </span>
+      <span class="stat">
+        <span data-i18n="common.reviewNext">Review next</span>
+        <strong>{{ operator_inbox.review_count }}</strong>
+      </span>
+      <span class="stat">
+        <span data-i18n="common.watchlist">Watchlist</span>
+        <strong>{{ operator_inbox.watch_count }}</strong>
+      </span>
+    </span>
+  </summary>
+  <div class="collapsible-body">
+  <a class="topology-link" href="/actions" data-i18n="topology.openActions">Open actions</a>
+  <div class="surface-summary-grid">
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong data-i18n="common.changedNow">Changed now</strong>
+          <div class="muted" data-i18n="inbox.changedHint">Recent drift or state changes that invalidate stale assumptions.</div>
+        </div>
+        <span class="pill pill-neutral">{{ operator_inbox.changed_count }}</span>
+      </div>
+      {% if operator_inbox.changed_now %}
+      {% for item in operator_inbox.changed_now %}
+      <div class="command-preview">
+        <strong>{{ item.title }}</strong>
+        <p>{{ item.summary }}</p>
+        <p><strong data-i18n="maintenance.doNext">Do next:</strong> {{ item.operator_action }}</p>
+        {% if item.signals %}
+        <ul class="flat-list compact-list">
+          {% for signal in item.signals %}
+          <li>{{ signal }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="muted" data-i18n="inbox.noChanged">No new drift signals are visible in this snapshot.</p>
+      {% endif %}
+    </article>
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong data-i18n="common.blockingNow">Blocking now</strong>
+          <div class="muted" data-i18n="inbox.blockedHint">Conditions that currently prevent or narrow execution.</div>
+        </div>
+        <span class="pill pill-bad">{{ operator_inbox.blocked_count }}</span>
+      </div>
+      {% if operator_inbox.blocked_now %}
+      {% for item in operator_inbox.blocked_now %}
+      <div class="command-preview">
+        <strong>{{ item.title }}</strong>
+        <p>{{ item.summary }}</p>
+        <p><strong data-i18n="maintenance.doNext">Do next:</strong> {{ item.operator_action }}</p>
+        {% if item.signals %}
+        <ul class="flat-list compact-list">
+          {% for signal in item.signals %}
+          <li>{{ signal }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="muted" data-i18n="inbox.noBlocked">No current blockers are visible in this snapshot.</p>
+      {% endif %}
+    </article>
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong data-i18n="common.reviewNext">Review next</strong>
+          <div class="muted" data-i18n="inbox.reviewHint">Manual checks that still deserve operator attention.</div>
+        </div>
+        <span class="pill pill-warn">{{ operator_inbox.review_count }}</span>
+      </div>
+      {% if operator_inbox.review_next %}
+      {% for item in operator_inbox.review_next %}
+      <div class="command-preview">
+        <strong>{{ item.title }}</strong>
+        <p>{{ item.summary }}</p>
+        <p><strong data-i18n="maintenance.doNext">Do next:</strong> {{ item.operator_action }}</p>
+        {% if item.signals %}
+        <ul class="flat-list compact-list">
+          {% for signal in item.signals %}
+          <li>{{ signal }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="muted" data-i18n="inbox.noReview">No follow-up review queue is visible right now.</p>
+      {% endif %}
+    </article>
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong data-i18n="common.watchlist">Watchlist</strong>
+          <div class="muted" data-i18n="inbox.watchHint">Boundaries to keep explicit while the host evolves.</div>
+        </div>
+        <span class="pill pill-good">{{ operator_inbox.watch_count }}</span>
+      </div>
+      {% if operator_inbox.watch_items %}
+      {% for item in operator_inbox.watch_items %}
+      <div class="command-preview">
+        <strong>{{ item.title }}</strong>
+        <p>{{ item.summary }}</p>
+        <p><strong data-i18n="maintenance.doNext">Do next:</strong> {{ item.operator_action }}</p>
+        {% if item.signals %}
+        <ul class="flat-list compact-list">
+          {% for signal in item.signals %}
+          <li>{{ signal }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="muted" data-i18n="inbox.noWatch">No standing watchlist items are visible in this snapshot.</p>
+      {% endif %}
+    </article>
+  </div>
+</div>
+</details>
+<section class="grid-two" id="diagnostic-topology">
+  <details class="card collapsible-card" id="health-summary" data-topology-node="health-summary">
+    <summary class="collapsible-summary">
+      <span class="sequence-label">15</span>
+      <span class="collapsible-title" data-i18n="section.healthSummary">Health summary</span>
+      <span class="collapsible-subtitle">{{ host_health.headline }}</span>
+      <span class="collapsible-toggle" data-i18n="collapse.showDetails">Show details</span>
+    </summary>
+    <div class="collapsible-body">
+    <a class="topology-link" href="#host-state" data-i18n="topology.backHost">Back to host state</a>
+    <ul class="flat-list">
+      <li>Root disk: {{ facts.disk_root.percent_used if facts.disk_root else "n/a" }}%</li>
+      <li>/var/log disk: {{ facts.disk_var_log.percent_used if facts.disk_var_log else "n/a" }}%</li>
+      <li>Load: {{ "%.2f"|format(facts.runtime_health.load_1m) if facts.runtime_health.load_1m is not none else "n/a" }} / CPUs {{ facts.runtime_health.cpu_count or "n/a" }}</li>
+      <li>Memory available: {{ "%.1f"|format(facts.runtime_health.memory_available_percent) ~ "%" if facts.runtime_health.memory_available_percent is not none else "n/a" }}</li>
+      <li>Failed units: {{ host_health.failed_unit_count }}</li>
+      <li>Recent system errors: {{ host_health.recent_error_count }}</li>
+      <li>Package manager: {{ facts.package_state.package_manager }}</li>
+      <li>Logrotate present: {{ "Yes" if facts.logrotate_present else "No" }}</li>
+    </ul>
+    {% if host_health.items %}
+    <div class="command-preview">
+      <strong>Runtime signals</strong>
+      <ul class="flat-list compact-list">
+        {% for item in host_health.items[:3] %}
+        <li>
+          {{ item.title }}
+          <span class="pill {{ 'pill-bad' if item.severity == 'attention' else 'pill-warn' }}">{{ item.severity }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    </div>
+  </details>
+  <details class="card collapsible-card" id="package-awareness" data-topology-node="package-awareness">
+    <summary class="collapsible-summary">
+      <span class="sequence-label">16</span>
+      <span class="collapsible-title" data-i18n="section.packageAwareness">Package awareness</span>
+      <span class="collapsible-subtitle">{{ package_awareness.headline }}</span>
+      <span class="collapsible-toggle" data-i18n="collapse.showDetails">Show details</span>
+    </summary>
+    <div class="collapsible-body">
+    <a class="topology-link" href="#update-review" data-i18n="topology.nextUpdateReview">Next: update review</a>
+    <ul class="flat-list compact-list">
+      <li><strong>Last package activity:</strong> {{ package_awareness.last_package_activity_at.isoformat() if package_awareness.last_package_activity_at else "Unknown" }}</li>
+      <li><strong>Last APT metadata refresh:</strong> {{ package_awareness.last_apt_metadata_refresh_at.isoformat() if package_awareness.last_apt_metadata_refresh_at else "Unknown" }}</li>
+      <li><strong>Pending updates:</strong> {{ package_awareness.pending_updates }}</li>
+      <li><strong>Reboot required:</strong> {{ "Yes" if package_awareness.reboot_required else "No" }}</li>
+    </ul>
+    {% if package_awareness.latest_change_entry %}
+    <div class="command-preview">
+      <strong>Latest package change</strong>
+      <ul class="flat-list compact-list">
+        <li><strong>When:</strong> {{ package_awareness.latest_change_entry.timestamp or "Unknown" }}</li>
+        <li><strong>Source:</strong> {{ package_awareness.latest_change_entry.source }}</li>
+        <li><strong>Summary:</strong> {{ package_awareness.latest_change_entry.summary }}</li>
+      </ul>
+    </div>
+    {% endif %}
+    {% if package_awareness.latest_history_entry %}
+    <div class="command-preview">
+      <strong>Latest apt history entry</strong>
+      <ul class="flat-list compact-list">
+        <li><strong>Start:</strong> {{ package_awareness.latest_history_entry.start_at or "Unknown" }}</li>
+        <li><strong>End:</strong> {{ package_awareness.latest_history_entry.end_at or "Unknown" }}</li>
+        <li><strong>Command:</strong> <code>{{ package_awareness.latest_history_entry.commandline or "Unknown" }}</code></li>
+        <li><strong>Requested by:</strong> {{ package_awareness.latest_history_entry.requested_by or "Unknown" }}</li>
+      </ul>
+      {% if package_awareness.latest_history_entry.actions %}
+      <ul class="flat-list compact-list">
+        {% for action in package_awareness.latest_history_entry.actions %}
+        <li>{{ action }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if package_awareness.notes %}
+    <div class="warning-box">
+      <ul class="flat-list compact-list">
+        {% for note in package_awareness.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    </div>
+  </details>
+  <details class="card collapsible-card" id="scoped-metadata-refresh" data-topology-node="scoped-metadata-refresh">
+    <summary class="collapsible-summary">
+      <span class="sequence-label">17</span>
+      <span class="collapsible-title" data-i18n="section.scopedRefresh">Scoped metadata refresh</span>
+      <span class="collapsible-subtitle">{{ scoped_refresh.headline }}</span>
+      <span class="collapsible-toggle" data-i18n="collapse.showDetails">Show details</span>
+    </summary>
+    <div class="collapsible-body">
+    <a class="topology-link" href="#maintenance-decision" data-i18n="topology.nextDecision">Next: maintenance decision</a>
+    <ul class="flat-list compact-list">
+      <li><strong>Status:</strong> {{ scoped_refresh.status }}</li>
+      <li><strong>Latest HostMate run:</strong> {{ scoped_refresh.latest_run_at.isoformat() if scoped_refresh.latest_run_at else "Never" }}</li>
+      <li><strong>Latest APT metadata refresh:</strong> {{ scoped_refresh.latest_apt_metadata_refresh_at.isoformat() if scoped_refresh.latest_apt_metadata_refresh_at else "Unknown" }}</li>
+      <li><strong>Broad maintenance blocked:</strong> {{ "Yes" if scoped_refresh.broad_maintenance_blocked else "No" }}</li>
+    </ul>
+    {% if scoped_refresh.package_summary or scoped_refresh.cleanup_summary %}
+    <div class="command-preview">
+      <strong>Latest result</strong>
+      <ul class="flat-list compact-list">
+        {% if scoped_refresh.package_summary %}
+        <li>{{ scoped_refresh.package_summary }}</li>
+        {% endif %}
+        {% if scoped_refresh.cleanup_summary %}
+        <li>{{ scoped_refresh.cleanup_summary }}</li>
+        {% endif %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if scoped_refresh.command_results %}
+    <div class="command-preview">
+      <strong>Commands executed</strong>
+      <ul class="flat-list compact-list">
+        {% for result in scoped_refresh.command_results %}
+        <li>
+          <code>{{ result.command | join(" ") }}</code>
+          <span class="pill {{ 'pill-good' if result.ok else 'pill-bad' }}">{{ "OK" if result.ok else "Failed" }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if scoped_refresh.blocked_broad_actions %}
+    <div class="warning-box">
+      <strong>Broad maintenance remains blocked</strong>
+      <ul class="flat-list compact-list">
+        {% for action in scoped_refresh.blocked_broad_actions %}
+        <li>{{ action }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if scoped_refresh.notes %}
+    <ul class="flat-list compact-list">
+      {% for note in scoped_refresh.notes %}
+      <li>{{ note }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    </div>
+  </details>
+  <details class="card collapsible-card" id="update-review" data-topology-node="update-review">
+    <summary class="collapsible-summary">
+      <span class="sequence-label">18</span>
+      <span class="collapsible-title" data-i18n="section.updateReview">Update review</span>
+      <span class="collapsible-subtitle">{{ update_review.headline }}</span>
+      <span class="collapsible-toggle" data-i18n="collapse.showDetails">Show details</span>
+    </summary>
+    <div class="collapsible-body">
+    <a class="topology-link" href="#maintenance-decision" data-i18n="topology.nextDecision">Next: maintenance decision</a>
+    <ul class="flat-list compact-list">
+      <li><strong>Pending updates:</strong> {{ update_review.pending_updates }}</li>
+      <li><strong>Detailed items:</strong> {{ update_review.detailed_count }}</li>
+      <li><strong>Adjacent-stack-sensitive:</strong> {{ update_review.adjacent_sensitive_count }}</li>
+      <li><strong>Ordinary review items:</strong> {{ update_review.ordinary_count }}</li>
+    </ul>
+    {% if update_review.items %}
+    <div class="command-preview">
+      <strong>Pending packages</strong>
+      <ul class="flat-list compact-list">
+        {% for item in update_review.items %}
+        <li>
+          {{ item.summary }}
+          {% if item.related_surfaces %}
+          <span class="pill pill-warn">{{ item.related_surfaces|join(", ") }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if update_review.detail_gap %}
+    <div class="warning-box">
+      <p>HostMate sees more pending updates than it could describe individually in this snapshot.</p>
+    </div>
+    {% endif %}
+    </div>
+  </details>
+  <details class="card collapsible-card" id="maintenance-decision" data-topology-node="maintenance-decision">
+    <summary class="collapsible-summary">
+      <span class="sequence-label">19</span>
+      <span class="collapsible-title" data-i18n="section.maintenanceDecision">Maintenance decision</span>
+      <span class="collapsible-subtitle">{{ maintenance_decision.headline }}</span>
+      <span class="collapsible-toggle" data-i18n="collapse.showDetails">Show details</span>
+    </summary>
+    <div class="collapsible-body">
+    <a class="topology-link" href="#scoped-metadata-refresh" data-i18n="topology.openScopedRefresh">Open scoped refresh</a>
+    <ul class="flat-list compact-list">
+      <li><strong>Pending updates:</strong> {{ maintenance_decision.pending_updates }}</li>
+      <li><strong>Maintenance candidates:</strong> {{ maintenance_decision.maintenance_candidate_count }}</li>
+      <li><strong>Manual review:</strong> {{ maintenance_decision.manual_review_count }}</li>
+      <li><strong>Access-critical:</strong> {{ maintenance_decision.access_critical_count }}</li>
+      <li><strong>Adjacent-sensitive:</strong> {{ maintenance_decision.adjacent_sensitive_count }}</li>
+    </ul>
+    {% if maintenance_decision.items %}
+    <div class="command-preview">
+      <strong>Decision lanes</strong>
+      <ul class="flat-list compact-list">
+        {% for item in maintenance_decision.items %}
+        <li>
+          {{ item.package }}:
+          <span class="pill {{ 'pill-warn' if item.decision == 'manual-review' else 'pill-neutral' }}">{{ item.decision }}</span>
+          {{ item.summary }}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if maintenance_decision.notes %}
+    <ul class="flat-list compact-list">
+      {% for note in maintenance_decision.notes %}
+      <li>{{ note }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    </div>
+  </details>
+</section>
+<section class="card" id="detected-surfaces" data-topology-node="detected-surfaces">
+  <span class="sequence-label">20</span>
+  <h3 data-i18n="section.detectedSurfaces">Detected host surfaces</h3>
+  <a class="topology-link" href="/diagnostics" data-i18n="topology.openDiagnostics">Open diagnostics</a>
+  {% if facts.detected_surfaces %}
+  <div class="surface-summary-grid">
+    <article class="surface-card">
+      <h4>Surface policy snapshot</h4>
+      <p class="muted">{{ surface_posture.headline }}</p>
+      <div class="stat-grid compact-stat-grid">
+        <div class="stat">
+          <span>Present surfaces</span>
+          <strong>{{ surface_posture.total_present }}</strong>
+        </div>
+        <div class="stat">
+          <span>Active surfaces</span>
+          <strong>{{ surface_posture.active_count }}</strong>
+        </div>
+        <div class="stat">
+          <span>Surface-blocked actions</span>
+          <strong>{{ surface_posture.blocked_actions|length }}</strong>
+        </div>
+        <div class="stat">
+          <span>Caution actions</span>
+          <strong>{{ surface_posture.caution_actions|length }}</strong>
+        </div>
+      </div>
+      {% if surface_posture.active_surfaces %}
+      <p><strong>Active now:</strong> {{ surface_posture.active_surfaces|join(", ") }}</p>
+      {% endif %}
+    </article>
+    <article class="surface-card">
+      <h4>HostMate boundaries</h4>
+      {% if surface_posture.boundary_notes %}
+      <ul class="flat-list compact-list">
+        {% for note in surface_posture.boundary_notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">No special adjacency boundaries were detected in this snapshot.</p>
+      {% endif %}
+      {% if surface_posture.categories %}
+      <div class="surface-category-list">
+        {% for category in surface_posture.categories %}
+        <span class="pill pill-neutral">
+          {{ category.category }}: {{ category.active_count }}/{{ category.present_count }} active
+        </span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+  </div>
+  <div class="surface-list">
+    {% for surface in facts.detected_surfaces %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ surface.title }}</strong>
+          <div class="muted">{{ surface.category }}</div>
+        </div>
+        <span class="pill {{ 'pill-good' if surface.active else 'pill-warn' }}">
+          {{ "Active" if surface.active else "Present" }}
+        </span>
+      </div>
+      {% if surface.details %}
+      <ul class="flat-list compact-list">
+        {% for detail in surface.details %}
+        <li>{{ detail }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if surface.interference_notes %}
+      <div class="warning-box">
+        <ul class="flat-list compact-list">
+          {% for note in surface.interference_notes %}
+          <li>{{ note }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No external host surfaces were detected in the current snapshot.</p>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

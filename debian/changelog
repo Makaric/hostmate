@@ -1,0 +1,726 @@
+hostmate (0.1.0-93) unstable; urgency=medium
+
+  * add doctor cross-check for bind exposure and auth posture
+  * surface INSECURE LOCAL MODE through stderr, UI banner, and doctor review
+  * report enforce_auth in /api/health
+  * add unit tests for route_security path matching
+  * redact hostname from LLM proposal payload by default; add llm_send_full_facts opt-in
+  * document remote mode quickstart and branch policy
+  * clarify per-host install model in why-hostmate and roadmap
+
+ -- HostMate <ops@example.invalid>  Thu, 21 May 2026 08:00:00 +0000
+
+hostmate (0.1.0-92) unstable; urgency=medium
+
+  * keep root-run diagnostics from leaving HostMate runtime files root-owned
+
+ -- HostMate <ops@example.invalid>  Sat, 16 May 2026 06:09:19 +0000
+
+hostmate (0.1.0-91) unstable; urgency=medium
+
+  * add a Diagnostics UI workflow for inbound quarantine and local safe-intent review
+
+ -- HostMate <ops@example.invalid>  Sat, 16 May 2026 10:30:00 +0000
+
+hostmate (0.1.0-90) unstable; urgency=medium
+
+  * add read-only HostMate engine update status checks
+  * expose hostmate-update-check for operator-reviewed update source diagnostics
+  * restrict URL update manifests to explicit HTTPS GitHub source hosts
+  * let HostMate diagnostics read a configured official update manifest URL
+  * surface HostMate engine update status in the operator inbox
+  * require checksummed signed artifacts before update manifests are actionable
+  * add operator-approved HostMate update preparation with SHA-256 and gpgv checks
+  * require rollback checkpoint and one-time token before HostMate update install planning
+  * add guarded HostMate update install executor with phrase, token, state, and hash checks
+  * add post-install HostMate update verification command
+  * show disabled inbound webhook channels and block operator enable intent until receivers are hardened
+  * add quarantine-only inbound webhook receivers with secret checks, replay guards, and audit metadata
+  * add local review decisions for quarantined inbound webhook payloads
+  * surface promoted inbound payloads as non-executable local intent candidates
+  * add local safe-intent draft records without executable action mapping
+  * require local review decisions for inbound safe-intent drafts
+
+ -- HostMate <ops@example.invalid>  Fri, 15 May 2026 10:20:00 +0000
+
+hostmate (0.1.0-89) unstable; urgency=medium
+
+  * preserve preseeded settings during first-run onboarding
+  * reject ambiguous boolean strings in settings APIs
+  * localize first-run onboarding guidance
+
+ -- HostMate <ops@example.invalid>  Tue, 12 May 2026 12:05:00 +0000
+
+hostmate (0.1.0-88) unstable; urgency=medium
+
+  * polish first-run onboarding guidance for safer private beta setup
+
+ -- HostMate <ops@example.invalid>  Tue, 12 May 2026 11:10:01 +0000
+
+hostmate (0.1.0-87) unstable; urgency=medium
+
+  * add per-channel notification event routing for email, Telegram, and webhooks
+
+ -- HostMate <ops@example.invalid>  Tue, 12 May 2026 08:35:01 +0000
+
+hostmate (0.1.0-86) unstable; urgency=medium
+
+  * update python-multipart to 0.0.27 for CVE-2026-42561
+
+ -- HostMate <ops@example.invalid>  Tue, 12 May 2026 05:48:00 +0000
+
+hostmate (0.1.0-85) unstable; urgency=medium
+
+  * add the disabled-by-default authenticated remote-browser runtime path
+  * enforce route security, trusted hosts, session CSRF, and browser-origin checks
+  * package browser assets for isolated wheel/runtime installs
+  * add read-only remote browser access validation and operator docs
+
+ -- HostMate <ops@example.invalid>  Tue, 12 May 2026 05:25:27 +0000
+
+hostmate (0.1.0-84) unstable; urgency=medium
+
+  * fix dashboard mobile hostname wrapping and expand Russian UI labels
+  * keep external drift visible until explicit HostMate acknowledgement
+
+ -- HostMate <ops@example.invalid>  Tue, 28 Apr 2026 10:45:00 +0000
+
+hostmate (0.1.0-83) unstable; urgency=medium
+
+  * add a guided private beta bundle installer for safer first-use setup
+
+ -- HostMate <ops@example.invalid>  Tue, 28 Apr 2026 09:35:00 +0000
+
+hostmate (0.1.0-82) unstable; urgency=medium
+
+  * localize notification event policy labels in the Maintenance UI
+
+ -- HostMate <ops@example.invalid>  Tue, 28 Apr 2026 09:25:00 +0000
+
+hostmate (0.1.0-81) unstable; urgency=medium
+
+  * expose notification event policy in status diagnostics and the Maintenance UI
+
+ -- HostMate <ops@example.invalid>  Tue, 28 Apr 2026 08:45:00 +0000
+
+hostmate (0.1.0-80) unstable; urgency=medium
+
+  * include redacted hostmate-doctor snapshot in support bundles
+  * normalize support bundle manifest file paths for portable evidence review
+
+ -- HostMate <ops@example.invalid>  Mon, 27 Apr 2026 17:05:00 +0000
+
+hostmate (0.1.0-79) unstable; urgency=medium
+
+  * add read-only hostmate-doctor post-install posture command
+  * expose package, unit, loopback, permission, and local health checks for beta operators
+
+ -- HostMate <ops@example.invalid>  Mon, 27 Apr 2026 16:10:00 +0000
+
+hostmate (0.1.0-78) unstable; urgency=medium
+
+  * reject non-loopback web UI bind hosts during private beta onboarding/config
+  * validate packaged first-use flow refuses accidental public HTTP exposure
+
+ -- HostMate <ops@example.invalid>  Mon, 27 Apr 2026 15:05:00 +0000
+
+hostmate (0.1.0-77) unstable; urgency=medium
+
+  * harden packaged runtime directories, audit database files, and service umasks
+  * keep manual install helper aligned with private config and audit permissions
+
+ -- HostMate <ops@example.invalid>  Mon, 27 Apr 2026 14:20:00 +0000
+
+hostmate (0.1.0-76) unstable; urgency=medium
+
+  * deliver outbound webhooks through the already-validated public address
+  * preserve original webhook host for TLS SNI and Host header during direct delivery
+
+ -- HostMate <ops@example.invalid>  Mon, 27 Apr 2026 13:10:00 +0000
+
+hostmate (0.1.0-75) unstable; urgency=medium
+
+  * resolve outbound webhook hostnames before delivery and block non-public targets
+  * validate packaged webhook DNS and redirect fail-closed guards
+
+ -- HostMate <ops@example.invalid>  Mon, 27 Apr 2026 12:20:00 +0000
+
+hostmate (0.1.0-74) unstable; urgency=medium
+
+  * disable automatic redirects for outbound webhook notification delivery
+  * document webhook redirect fail-closed behavior
+
+ -- HostMate <ops@example.invalid>  Mon, 27 Apr 2026 09:30:00 +0000
+
+hostmate (0.1.0-73) unstable; urgency=medium
+
+  * add redacted hostmate-support-bundle evidence collection command
+  * package and validate support bundle archive generation for private beta diagnostics
+
+ -- HostMate <ops@example.invalid>  Sun, 26 Apr 2026 20:30:00 +0000
+
+hostmate (0.1.0-72) unstable; urgency=medium
+
+  * redact submitted input values from API validation error responses
+  * prevent invalid webhook URLs or secret-like settings from reflecting back in 422 payloads
+
+ -- HostMate <ops@example.invalid>  Sun, 26 Apr 2026 20:00:00 +0000
+
+hostmate (0.1.0-71) unstable; urgency=medium
+
+  * add content fingerprints to dashboard static asset URLs
+  * prevent stale browser JavaScript after package upgrades
+
+ -- HostMate <ops@example.invalid>  Mon, 27 Apr 2026 00:25:00 +0000
+
+hostmate (0.1.0-70) unstable; urgency=medium
+
+  * add Russian localization hooks for Actions and Maintenance UI surfaces
+  * localize notification form labels and placeholder state text client-side
+
+ -- HostMate <ops@example.invalid>  Sun, 26 Apr 2026 23:55:00 +0000
+
+hostmate (0.1.0-69) unstable; urgency=medium
+
+  * show maintenance-readiness blockers directly on the Maintenance & Audit page
+  * record private beta live UI smoke evidence for the VPN-host trial
+
+ -- HostMate <ops@example.invalid>  Sun, 26 Apr 2026 23:30:00 +0000
+
+hostmate (0.1.0-68) unstable; urgency=medium
+
+  * detect tunnel interfaces from read-only sysfs when netlink is blocked by systemd sandboxing
+  * keep VPN surface guidance working inside the hardened web runtime
+
+ -- HostMate <ops@example.invalid>  Sun, 26 Apr 2026 22:55:00 +0000
+
+hostmate (0.1.0-67) unstable; urgency=medium
+
+  * detect VPN surfaces from Amnezia/XRay Docker containers and tunnel interfaces
+  * record real-world VPS support-gate and live-install trial evidence
+
+ -- HostMate <ops@example.invalid>  Sun, 26 Apr 2026 22:20:00 +0000
+
+hostmate (0.1.0-66) unstable; urgency=medium
+
+  * add outbound HTTPS webhook notifications with local-target rejection
+  * redact configured webhook URLs and bearer secrets from operator-facing payloads
+
+ -- HostMate <ops@example.invalid>  Sun, 26 Apr 2026 21:30:00 +0000
+
+hostmate (0.1.0-65) unstable; urgency=medium
+
+  * add data-flow and egress diagnostics for local and outbound channels
+  * reject plaintext SMTP notification settings and delivery attempts
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 20:55:00 +0000
+
+hostmate (0.1.0-64) unstable; urgency=medium
+
+  * add operator control levels for scheduled maintenance posture
+  * keep hard safety blockers enforced in every control level
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 19:25:00 +0000
+
+hostmate (0.1.0-63) unstable; urgency=medium
+
+  * make scheduled maintenance default to package metadata refresh only
+  * block broad package maintenance when pending candidates come from non-default review channels
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 18:55:00 +0000
+
+hostmate (0.1.0-62) unstable; urgency=medium
+
+  * make the privileged execution socket install state idempotent
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 17:45:00 +0000
+
+hostmate (0.1.0-61) unstable; urgency=medium
+
+  * add package removal lifecycle scripts and validator coverage
+  * make linked install and uninstall helper scripts executable in packages
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 17:20:00 +0000
+
+hostmate (0.1.0-60) unstable; urgency=medium
+
+  * harden settings input bounds and secret control-character validation
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 16:25:00 +0000
+
+hostmate (0.1.0-59) unstable; urgency=medium
+
+  * harden existing HostMate config files during package upgrades
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 15:45:00 +0000
+
+hostmate (0.1.0-58) unstable; urgency=medium
+
+  * harden config file writes for local secrets
+  * add notification event policy, cooldown, UI, and diagnostics
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 15:25:00 +0000
+
+hostmate (0.1.0-57) unstable; urgency=medium
+
+  * add opt-in outbound SMTP and Telegram notifications
+  * validate notification settings, test-send, and credential redaction
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 14:45:00 +0000
+
+hostmate (0.1.0-56) unstable; urgency=medium
+
+  * detect Caddy and Apache as read-only edge surfaces
+  * include synthetic Caddy/Apache edge checks in packaged validation
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 12:40:00 +0000
+
+hostmate (0.1.0-55) unstable; urgency=medium
+
+  * expose hostmate-audit-export as a packaged /usr/bin command
+  * verify packaged console-script links cover all HostMate entry points
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 05:59:00 +0000
+
+hostmate (0.1.0-54) unstable; urgency=medium
+
+  * add explicit audit JSONL export with manifest and SHA-256 verification
+  * include packaged audit export validation in the release gate
+
+ -- HostMate <ops@example.invalid>  Sat, 25 Apr 2026 05:45:00 +0000
+
+hostmate (0.1.0-53) unstable; urgency=medium
+
+  * gate the maintenance report API export behind the HostMate request token
+  * redact validation report request, approval, and observed-state tokens
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 18:35:00 +0000
+
+hostmate (0.1.0-52) unstable; urgency=medium
+
+  * surface broad-action preflight blockers in maintenance-readiness
+    diagnostics
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 21:35:00 +0000
+
+hostmate (0.1.0-51) unstable; urgency=medium
+
+  * add read-only maintenance-readiness diagnostics for the current broad
+    maintenance gate
+  * include maintenance-readiness diagnostics in packaged release validation
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 21:10:00 +0000
+
+hostmate (0.1.0-50) unstable; urgency=medium
+
+  * add read-only host runtime-health diagnostics for load, memory, failed
+    systemd units, and recent journal errors
+  * include host-health diagnostics in packaged release validation
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 20:35:00 +0000
+
+hostmate (0.1.0-49) unstable; urgency=medium
+
+  * reject control characters in single-line settings rendered into generated
+    config surfaces
+  * normalize bind host and OpenAI model settings before persistence
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 19:25:00 +0000
+
+hostmate (0.1.0-48) unstable; urgency=medium
+
+  * validate journald size settings before writing generated systemd drop-ins
+  * reject newline/config injection attempts in journald size fields
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 19:10:00 +0000
+
+hostmate (0.1.0-47) unstable; urgency=medium
+
+  * add strict schemas for maintenance and LLM settings mutation APIs
+  * reject unexpected settings mutation fields before audit or handler logic
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 18:50:00 +0000
+
+hostmate (0.1.0-46) unstable; urgency=medium
+
+  * keep passive dashboard rendering on local heuristic proposals only
+  * reserve LLM-backed proposal generation for the token-gated proposal API
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 18:30:00 +0000
+
+hostmate (0.1.0-45) unstable; urgency=medium
+
+  * require the HostMate request token before the API proposal endpoint can
+    build heuristic or LLM action proposals
+  * keep dashboard-rendered proposals on the normal local UI path
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 18:10:00 +0000
+
+hostmate (0.1.0-44) unstable; urgency=medium
+
+  * require the HostMate request token before API action preview issues an
+    approval token
+  * keep the HTML actions page as the normal local UI preview surface
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 17:50:00 +0000
+
+hostmate (0.1.0-43) unstable; urgency=medium
+
+  * require the HostMate request token before serving raw facts snapshots
+  * keep structured diagnostics as the default read-only facts surface
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 17:25:00 +0000
+
+hostmate (0.1.0-42) unstable; urgency=medium
+
+  * add baseline browser security headers to HostMate web responses
+  * validate packaged CSP, frame, referrer, and content-sniffing headers
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 17:05:00 +0000
+
+hostmate (0.1.0-41) unstable; urgency=medium
+
+  * send no-store cache headers on token-bearing admin and API responses
+  * compare HostMate request tokens with constant-time comparison
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 16:40:00 +0000
+
+hostmate (0.1.0-40) unstable; urgency=medium
+
+  * require the HostMate request token before serving raw audit export payloads
+  * keep safe audit-trail diagnostics available as the default read-only
+    operator view
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 16:10:00 +0000
+
+hostmate (0.1.0-39) unstable; urgency=medium
+
+  * add a read-only recent audit trail diagnostics report
+  * expose safe audit event summaries without promoting raw payload inspection as
+    the primary operator view
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 15:40:00 +0000
+
+hostmate (0.1.0-38) unstable; urgency=medium
+
+  * keep remote-access package updates out of generic adjacent-stack update
+    review noise
+  * rely on the dedicated access-critical package review path for SSH access
+    package updates
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 15:00:00 +0000
+
+hostmate (0.1.0-37) unstable; urgency=medium
+
+  * detect SSH remote access as a read-only protective host surface
+  * surface active remote-access state in adjacent guidance and operator
+    watchlist
+  * validate the remote-access protective signal in installed package checks
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 14:40:00 +0000
+
+hostmate (0.1.0-36) unstable; urgency=medium
+
+  * add a dedicated access-critical package update review proposal and inbox
+    item
+  * validate the access-critical package review path in installed package
+    checks
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 14:20:00 +0000
+
+hostmate (0.1.0-35) unstable; urgency=medium
+
+  * keep control-plane package update reviews separate from generic adjacent
+    stack update reviews
+  * avoid duplicate operator proposal noise when an update only touches
+    external admin tools
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 14:00:00 +0000
+
+hostmate (0.1.0-34) unstable; urgency=medium
+
+  * surface pending package updates that touch external admin tools as a
+    dedicated control-plane package review item
+  * require packaged validation to preserve both external tool names and
+    external tool package-update details
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 13:45:00 +0000
+
+hostmate (0.1.0-33) unstable; urgency=medium
+
+  * require concrete external admin tool names in packaged control-plane
+    boundary validation
+  * fail the release gate if synthetic installed-runtime signals degrade back
+    to generic ownership text
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 13:25:00 +0000
+
+hostmate (0.1.0-32) unstable; urgency=medium
+
+  * include detected external admin tool names in control-plane boundary
+    proposal and inbox signals
+  * keep external ownership guidance concrete without adding mutating
+    integrations
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 13:10:00 +0000
+
+hostmate (0.1.0-31) unstable; urgency=medium
+
+  * validate external control-plane guidance in installed package checks
+  * add a synthetic packaged-runtime control-plane boundary probe
+  * require guidance, proposal, and inbox review IDs to survive packaging
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 12:25:00 +0000
+
+hostmate (0.1.0-30) unstable; urgency=medium
+
+  * promote detected external control/admin tools into adjacent guidance
+  * add operator proposal and inbox review signals for external ownership
+    boundaries
+  * keep the feature read-only with no new control-plane mutation path
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 12:10:00 +0000
+
+hostmate (0.1.0-29) unstable; urgency=medium
+
+  * detect external control/admin tools as read-only adjacent ownership
+    surfaces
+  * include Cockpit, Webmin, Portainer, Coolify, CapRover, HestiaCP,
+    YunoHost, Netdata, AWX, Semaphore UI, and Rundeck markers
+  * treat related package updates as adjacent-sensitive review items
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 11:55:00 +0000
+
+hostmate (0.1.0-28) unstable; urgency=medium
+
+  * add read-only audit-health diagnostics for SQLite audit storage
+  * report audit row counts, event-type counts, DB/WAL/SHM sizes, and rejected
+    repeat totals
+  * validate the audit-health endpoint in packaged runtime checks
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 11:35:00 +0000
+
+hostmate (0.1.0-27) unstable; urgency=medium
+
+  * coalesce consecutive identical action.rejected audit entries
+  * preserve first/last seen timestamps and repeat counts for rejected action
+    mutation bursts
+  * count coalesced rejected attempts in the operator inbox review signal
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 11:10:00 +0000
+
+hostmate (0.1.0-26) unstable; urgency=medium
+
+  * surface recent action.rejected audit entries in the operator inbox
+  * add review-lane signals for latest rejected action, stage, route, and
+    reason
+  * keep rejected mutation visibility read-only
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 10:45:00 +0000
+
+hostmate (0.1.0-25) unstable; urgency=medium
+
+  * add strict request schemas for action request and execute APIs
+  * reject unexpected action mutation payload fields before handler logic
+  * cover extra-field rejection without creating action audit entries
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 10:25:00 +0000
+
+hostmate (0.1.0-24) unstable; urgency=medium
+
+  * record boundary-level action.rejected audit events for invalid action
+    mutation attempts
+  * audit missing or replayed approval-token execute requests without storing
+    request or approval token values
+  * keep action.blocked reserved for known typed actions refused by execution
+    policy
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 10:05:00 +0000
+
+hostmate (0.1.0-23) unstable; urgency=medium
+
+  * record blocked typed action execution attempts as action.blocked audit
+    events
+  * include blocked action attempts in maintenance status reporting
+  * preserve action.execute as the success-only audit event
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 09:40:00 +0000
+
+hostmate (0.1.0-22) unstable; urgency=medium
+
+  * surface package-decision broad-maintenance blockers in the operator inbox
+  * add urgent package-decision proposals when manual-review updates or package
+    detail gaps keep broad package maintenance blocked
+  * extend release validation so package-decision blockers must also appear in
+    blocked_now
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 09:30:00 +0000
+
+hostmate (0.1.0-21) unstable; urgency=medium
+
+  * enforce maintenance-decision blockers in broad package actions
+  * block generic package maintenance when pending updates include manual-review
+    packages or incomplete package-level detail
+  * keep refresh_package_metadata exempt as the scoped apt-get update-only path
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 09:08:00 +0000
+
+hostmate (0.1.0-20) unstable; urgency=medium
+
+  * add a read-only maintenance decision report for pending package updates
+  * classify pending updates as maintenance-window candidates or manual-review
+    items based on adjacent surface overlap and access-critical package hints
+  * expose /api/diagnostics/maintenance-decision and add it to packaged
+    release validation
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 08:45:00 +0000
+
+hostmate (0.1.0-19) unstable; urgency=medium
+
+  * add a scoped metadata-refresh result report backed by the latest
+    refresh_package_metadata audit outcome
+  * expose the report on the dashboard and through
+    /api/diagnostics/scoped-metadata-refresh
+  * extend release validation so packaged runtimes prove the scoped report
+    shape and reject non-scoped refresh commands
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 07:02:00 +0000
+
+hostmate (0.1.0-18) unstable; urgency=medium
+
+  * surface scoped metadata refresh as an operator next step when broad
+    maintenance is blocked by adjacent host surfaces
+  * extend release validation so a surface-blocked host must also expose the
+    scoped metadata-refresh proposal and inbox item
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 06:39:00 +0000
+
+hostmate (0.1.0-17) unstable; urgency=medium
+
+  * add a scoped refresh_package_metadata action that runs apt-get update only
+  * keep broad package maintenance blocked on active VPN surfaces while allowing
+    metadata-only package review refreshes
+  * extend packaged release validation to verify the installed scoped action preview
+
+ -- HostMate <ops@example.invalid>  Fri, 24 Apr 2026 00:00:00 +0000
+
+hostmate (0.1.0-16) unstable; urgency=medium
+
+  * add typed update-review diagnostics for pending packages, including
+    candidate/current versions and adjacent-stack overlap hints
+  * extend the packaged release validator to verify the installed
+    /api/diagnostics/update-review endpoint
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 22:20:00 +0000
+
+hostmate (0.1.0-15) unstable; urgency=medium
+
+  * allow the packaged web service to write /etc/hostmate during first-use onboarding
+  * extend packaged release validation to exercise onboarding and HTTP diagnostics without relying on curl
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 19:10:00 +0000
+
+hostmate (0.1.0-14) unstable; urgency=medium
+
+  * add a typed dashboard inbox that curates changed-now, blocked-now,
+    review-next, and watchlist operator signals
+  * expose the same operator inbox through a structured diagnostics API and
+    packaged release validation
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 18:45:00 +0000
+
+hostmate (0.1.0-13) unstable; urgency=medium
+
+  * add a read-only adjacent proposal report derived from package awareness,
+    surface posture, and adjacent guidance
+  * expose the same operator proposals through diagnostics and a structured API
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 16:55:00 +0000
+
+hostmate (0.1.0-12) unstable; urgency=medium
+
+  * add a read-only adjacent guidance report derived from detected host surfaces
+  * expose the same operator guidance through diagnostics and a structured API
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 17:35:00 +0000
+
+hostmate (0.1.0-11) unstable; urgency=medium
+
+  * add richer read-only summaries for detected adjacent host surfaces
+  * show structured Docker, Compose, nginx, UFW, fail2ban, and VPN context
+    without expanding HostMate's execution boundary
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 16:20:00 +0000
+
+hostmate (0.1.0-10) unstable; urgency=medium
+
+  * add latest dpkg-log package change summaries to package-awareness reporting
+  * distinguish the last package mutation from the last apt-history transaction in the operator UI and API
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 18:00:00 +0000
+
+hostmate (0.1.0-9) unstable; urgency=medium
+
+  * include the latest apt history transaction in package-awareness reporting
+  * show the most recent package-management command and action summary in the operator UI and API
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 17:05:00 +0000
+
+hostmate (0.1.0-8) unstable; urgency=medium
+
+  * surface external package-state drift as a first-class UI and API report
+  * record package-aware drift summaries instead of treating all state drift as the same signal
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 16:10:00 +0000
+
+hostmate (0.1.0-7) unstable; urgency=medium
+
+  * lock the packaged wheelhouse to exact hashes for deterministic build-time dependency fetches
+  * add a refresh helper for the Debian wheel lock and keep the package bootstrap path reproducible
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 15:20:00 +0000
+
+hostmate (0.1.0-6) unstable; urgency=medium
+
+  * harden the packaged web and privileged broker units with bounded systemd sandboxing
+  * keep broad maintenance units on a conservative low-risk hardening profile
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 14:05:00 +0000
+
+hostmate (0.1.0-5) unstable; urgency=medium
+
+  * add a first-class surface posture report for dashboard, diagnostics, and API
+  * show current action impact, host boundaries, and detected adjacent units in the UI
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 12:45:00 +0000
+
+hostmate (0.1.0-4) unstable; urgency=medium
+
+  * require single-use approval tokens for execute flows
+  * harden the local web/api execute path against replayed approvals
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 12:05:00 +0000
+
+hostmate (0.1.0-3) unstable; urgency=medium
+
+  * keep blocked scheduled maintenance runs from surfacing as broken systemd failures
+  * refine the packaged timer/service contract around expected blocked outcomes
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 11:30:00 +0000
+
+hostmate (0.1.0-2) unstable; urgency=medium
+
+  * tighten the packaged runtime around the bounded execution model
+  * add drift-aware facts, non-interference detection, and policy guards
+  * add forensic pre-execution checkpoint bundles for broad maintenance
+  * route scheduled maintenance through the same bounded action path
+  * surface maintenance status, blocked runs, checkpoint metadata, and HTML notices in the UI
+  * document the packaged install and first-use path
+
+ -- HostMate <ops@example.invalid>  Thu, 23 Apr 2026 11:05:00 +0000
+
+hostmate (0.1.0-1) unstable; urgency=medium
+
+  * Initial HostMate v1 MVP package.
+
+ -- HostMate <ops@example.invalid>  Mon, 20 Apr 2026 09:45:00 +0000

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2 data-i18n="onboarding.title">First-run setup</h2>
+  <p data-i18n="onboarding.subtitle">HostMate starts private by default and only enables proposal mode unless you explicitly allow execution.</p>
+  <p class="muted"><span data-i18n="onboarding.safeStart">For the first run, keep the UI on</span> <code>127.0.0.1</code>, <span data-i18n="onboarding.safeStartRest">leave scheduled maintenance disabled, and keep notifications off until the local diagnostics look right.</span></p>
+  <ul class="muted">
+    <li><span data-i18n="onboarding.recommendedMode">Recommended mode:</span> <strong data-i18n="onboarding.optionPropose">Propose</strong></li>
+    <li><span data-i18n="onboarding.recommendedControl">Recommended control level:</span> <strong data-i18n="onboarding.optionBalanced">Balanced</strong></li>
+    <li><span data-i18n="onboarding.recommendedProfile">Recommended maintenance profile:</span> <strong data-i18n="onboarding.optionPackageMetadataRefresh">Package metadata refresh only</strong></li>
+  </ul>
+  <form method="post" action="/onboarding" class="form-grid">
+    {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+    <input type="hidden" name="request_token" value="{{ request_token }}">
+    <label><span data-i18n="onboarding.bindHost">Bind host</span> <input name="bind_host" value="{{ settings.bind_host }}"></label>
+    <label><span data-i18n="onboarding.bindPort">Bind port</span> <input name="bind_port" type="number" value="{{ settings.bind_port }}"></label>
+    <label><span data-i18n="onboarding.operationMode">Operation mode</span>
+      <select name="operation_mode">
+        <option value="observe" {% if settings.operation_mode.value == "observe" %}selected{% endif %} data-i18n="onboarding.optionObserve">Observe</option>
+        <option value="propose" {% if settings.operation_mode.value == "propose" %}selected{% endif %} data-i18n="onboarding.optionPropose">Propose</option>
+        <option value="execute" {% if settings.operation_mode.value == "execute" %}selected{% endif %} data-i18n="onboarding.optionExecute">Execute</option>
+      </select>
+      <span class="muted" data-i18n="onboarding.operationHelp">Proposal mode lets you review actions before anything runs.</span>
+    </label>
+    <label><span data-i18n="onboarding.controlLevel">Control level</span>
+      <select name="control_level">
+        <option value="relaxed" {% if settings.control_level.value == "relaxed" %}selected{% endif %} data-i18n="onboarding.optionRelaxed">Chill / relaxed</option>
+        <option value="balanced" {% if settings.control_level.value == "balanced" %}selected{% endif %} data-i18n="onboarding.optionBalancedLong">Positive / balanced</option>
+        <option value="hardcore" {% if settings.control_level.value == "hardcore" %}selected{% endif %} data-i18n="onboarding.optionHardcore">Hardcore / explicit</option>
+      </select>
+      <span class="muted" data-i18n="onboarding.controlHelp">Balanced keeps scheduled work reviewable while leaving hard safety blockers on.</span>
+    </label>
+    <label><span data-i18n="onboarding.maintenanceProfile">Maintenance profile</span>
+      <select name="maintenance_profile">
+        <option value="package-metadata-refresh" {% if settings.maintenance_profile.value == "package-metadata-refresh" %}selected{% endif %} data-i18n="onboarding.optionPackageMetadataRefresh">Package metadata refresh only</option>
+        <option value="security-first" {% if settings.maintenance_profile.value == "security-first" %}selected{% endif %} data-i18n="onboarding.optionSecurityFirst">Security-first</option>
+        <option value="full-maintenance" {% if settings.maintenance_profile.value == "full-maintenance" %}selected{% endif %} data-i18n="onboarding.optionFullMaintenance">Full maintenance</option>
+      </select>
+      <span class="muted" data-i18n="onboarding.maintenanceProfileHelp">Metadata refresh is the safest first trial because it stops before installing updates.</span>
+    </label>
+    <label><span data-i18n="onboarding.maintenanceInterval">Maintenance interval</span>
+      <select name="maintenance_interval">
+        <option value="72h" {% if settings.maintenance_interval.value == "72h" %}selected{% endif %}>72h</option>
+        <option value="48h" {% if settings.maintenance_interval.value == "48h" %}selected{% endif %}>48h</option>
+      </select>
+      <span class="muted" data-i18n="onboarding.intervalHelp">Longer intervals reduce surprise maintenance during the first pass.</span>
+    </label>
+    <label><span data-i18n="onboarding.journalMaxUse">Journal max use</span> <input name="journald_max_use" value="{{ settings.journald_max_use }}"></label>
+    <label><span data-i18n="onboarding.journalKeepFree">Journal keep free</span> <input name="journald_keep_free" value="{{ settings.journald_keep_free }}"></label>
+    <label class="checkbox"><input type="checkbox" name="llm_enabled" value="true" {% if settings.llm_enabled %}checked{% endif %}> <span data-i18n="onboarding.enableOpenAI">Enable OpenAI proposals</span></label>
+    <span class="muted" data-i18n="onboarding.llmHelp">Leave this off until you have a key and want HostMate to draft proposals with OpenAI.</span>
+    <label><span data-i18n="onboarding.openAIModel">OpenAI model</span> <input name="openai_model" value="{{ settings.openai_model }}"></label>
+    <label><span data-i18n="onboarding.openAIKey">OpenAI API key</span> <input name="openai_api_key" type="password" value=""></label>
+    <button type="submit" data-i18n="onboarding.save">Save and continue</button>
+  </form>
+</section>
+{% endblock %}

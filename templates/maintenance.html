@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2 data-i18n="maintenance.statusTitle">Maintenance status</h2>
+  {% if ui_notice %}
+  <div class="{{ 'warning-box' if ui_notice.status == 'error' else 'command-preview' }}">
+    <strong data-i18n="{{ 'maintenance.noticeStopped' if ui_notice.status == 'error' else 'maintenance.noticeUpdate' }}">{{ 'Maintenance stopped' if ui_notice.status == 'error' else 'Maintenance update' }}</strong>
+    <div>{{ ui_notice.message }}</div>
+  </div>
+  {% endif %}
+  {% if maintenance_report.latest_outcome %}
+  <div class="grid-two">
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <h3 data-i18n="maintenance.latestOutcome">Latest outcome</h3>
+          <p class="muted">{{ maintenance_report.latest_outcome.summary }}</p>
+        </div>
+        <span class="pill {{ 'pill-good' if maintenance_report.latest_outcome.status == 'completed' else 'pill-warn' }}">
+          {{ maintenance_report.latest_outcome.status | title }}
+        </span>
+      </div>
+      <ul class="flat-list compact-list">
+        <li><strong data-i18n="maintenance.when">When:</strong> {{ maintenance_report.latest_outcome.created_at }}</li>
+        <li><strong data-i18n="maintenance.event">Event:</strong> <code>{{ maintenance_report.latest_outcome.event_type }}</code></li>
+        <li><strong data-i18n="maintenance.action">Action:</strong> <code>{{ maintenance_report.latest_outcome.action_id or "-" }}</code></li>
+        <li><strong data-i18n="maintenance.actor">Actor:</strong> <code>{{ maintenance_report.latest_outcome.actor or "-" }}</code></li>
+        {% if maintenance_report.latest_outcome.maintenance_profile %}
+        <li><strong data-i18n="maintenance.profile">Profile:</strong> <code>{{ maintenance_report.latest_outcome.maintenance_profile }}</code></li>
+        {% endif %}
+      </ul>
+      {% if maintenance_report.latest_outcome.error %}
+      <div class="warning-box">
+        <strong data-i18n="maintenance.blockedReason">Blocked reason</strong>
+        <div>{{ maintenance_report.latest_outcome.error }}</div>
+      </div>
+      {% endif %}
+    </article>
+    <article class="surface-card">
+      <h3 data-i18n="maintenance.latestCheckpoint">Latest checkpoint</h3>
+      {% if maintenance_report.latest_checkpoint %}
+      <ul class="flat-list compact-list">
+        <li><strong data-i18n="maintenance.checkpointId">ID:</strong> <code>{{ maintenance_report.latest_checkpoint.checkpoint_id }}</code></li>
+        {% if maintenance_report.latest_checkpoint.created_at %}
+        <li><strong data-i18n="maintenance.created">Created:</strong> {{ maintenance_report.latest_checkpoint.created_at }}</li>
+        {% endif %}
+        {% if maintenance_report.latest_checkpoint.action_id %}
+        <li><strong data-i18n="maintenance.action">Action:</strong> <code>{{ maintenance_report.latest_checkpoint.action_id }}</code></li>
+        {% endif %}
+        <li><strong data-i18n="maintenance.directory">Directory:</strong> <code>{{ maintenance_report.latest_checkpoint.directory }}</code></li>
+        {% if maintenance_report.latest_checkpoint.manifest_path %}
+        <li><strong data-i18n="maintenance.manifest">Manifest:</strong> <code>{{ maintenance_report.latest_checkpoint.manifest_path }}</code></li>
+        {% endif %}
+      </ul>
+      {% if maintenance_report.latest_checkpoint.warnings %}
+      <div class="warning-box">
+        <strong data-i18n="maintenance.checkpointWarnings">Checkpoint warnings</strong>
+        <ul class="flat-list compact-list">
+          {% for warning in maintenance_report.latest_checkpoint.warnings %}
+          <li>{{ warning }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% else %}
+      <p class="muted" data-i18n="maintenance.noCheckpoint">No checkpoint bundle has been recorded yet.</p>
+      {% endif %}
+    </article>
+  </div>
+  {% else %}
+  <p class="muted" data-i18n="maintenance.noOutcome">No maintenance outcome has been recorded yet.</p>
+  {% endif %}
+</section>
+
+<section class="card" id="maintenance-readiness">
+  <div class="action-card-header">
+    <div>
+      <h2 data-i18n="section.maintenanceReadiness">Maintenance readiness</h2>
+      <p class="muted">{{ maintenance_readiness.headline }}</p>
+    </div>
+    <span class="pill {% if maintenance_readiness.status == 'blocked' %}pill-bad{% elif maintenance_readiness.status == 'review' %}pill-warn{% else %}pill-good{% endif %}">
+      {{ maintenance_readiness.status }}
+    </span>
+  </div>
+  <div class="stat-grid compact-stat-grid">
+    <div class="stat">
+      <span data-i18n="maintenance.broadBlocked">Broad blocked</span>
+      <strong data-i18n="{{ 'common.yes' if maintenance_readiness.broad_maintenance_blocked else 'common.no' }}">{{ "Yes" if maintenance_readiness.broad_maintenance_blocked else "No" }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="maintenance.blockers">Blockers</span>
+      <strong>{{ maintenance_readiness.blocker_count }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="maintenance.reviews">Reviews</span>
+      <strong>{{ maintenance_readiness.review_count }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="maintenance.scopedRefresh">Scoped refresh</span>
+      <strong data-i18n="{{ 'common.yes' if maintenance_readiness.scoped_metadata_refresh_available else 'common.no' }}">{{ "Yes" if maintenance_readiness.scoped_metadata_refresh_available else "No" }}</strong>
+    </div>
+  </div>
+  {% if maintenance_readiness.items %}
+  <div class="surface-impact-grid">
+    {% for item in maintenance_readiness.items %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ item.title }}</strong>
+          <div class="muted"><code>{{ item.readiness_id }}</code></div>
+        </div>
+        <span class="pill {% if item.severity == 'blocked' %}pill-bad{% elif item.severity == 'review' %}pill-warn{% else %}pill-neutral{% endif %}">
+          {{ item.severity }}
+        </span>
+      </div>
+      <p>{{ item.summary }}</p>
+      <p><strong data-i18n="maintenance.doNext">Do next:</strong> {{ item.operator_action }}</p>
+      {% if item.signals %}
+      <ul class="flat-list compact-list">
+        {% for signal in item.signals %}
+        <li>{{ signal }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted" data-i18n="maintenance.noReadinessItems">No readiness blockers or review items are visible in this snapshot.</p>
+  {% endif %}
+  <p><a href="/actions" data-i18n="maintenance.openTypedActions">Open typed action previews</a></p>
+</section>
+
+<section class="card" id="data-flow">
+  <div class="action-card-header">
+    <div>
+      <h2 data-i18n="dataFlow.title">Data flow & egress</h2>
+      <p class="muted">{{ data_flow.headline }}</p>
+    </div>
+    <span class="pill {{ 'pill-warn' if data_flow.blocked_count else 'pill-good' if data_flow.external_active_count else 'pill-neutral' }}">
+      {{ data_flow.external_active_count }} <span data-i18n="dataFlow.activeExternal">active external</span>
+    </span>
+  </div>
+  <div class="stat-grid compact-stat-grid">
+    <div class="stat">
+      <span data-i18n="dataFlow.channels">Channels</span>
+      <strong>{{ data_flow.channel_count }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="dataFlow.availableExternal">Available external</span>
+      <strong>{{ data_flow.external_available_count }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="dataFlow.blocked">Blocked</span>
+      <strong>{{ data_flow.blocked_count }}</strong>
+    </div>
+    <div class="stat">
+      <span data-i18n="dataFlow.localOnly">Local-only</span>
+      <strong>{{ data_flow.local_only_count }}</strong>
+    </div>
+  </div>
+  <div class="surface-impact-grid">
+    {% for channel in data_flow.channels %}
+    {% if channel.channel_id in ["openai-proposals", "telegram-notifications", "webhook-notifications", "smtp-notifications", "apt-repositories"] %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ channel.title }}</strong>
+          <div class="muted">{{ channel.destination }}</div>
+        </div>
+        <span class="pill {% if channel.status == 'active' %}pill-good{% elif channel.status == 'blocked' %}pill-warn{% else %}pill-neutral{% endif %}">
+          {{ channel.status }}
+        </span>
+      </div>
+      <p><strong data-i18n="dataFlow.transport">Transport:</strong> {{ channel.transport }}</p>
+      <p><strong data-i18n="dataFlow.data">Data:</strong> {{ channel.data_sent|join(", ") }}</p>
+      <p><strong data-i18n="maintenance.doNext">Do next:</strong> {{ channel.operator_action }}</p>
+    </article>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card" id="notifications">
+  <div class="action-card-header">
+    <div>
+      <h2 data-i18n="notifications.title">External notifications</h2>
+      <p class="muted" data-i18n="notifications.subtitle">Optional outbound alerts through SMTP email, Telegram Bot API, or an HTTPS webhook. Secrets are never rendered back into this page.</p>
+    </div>
+    <span class="pill {{ 'pill-good' if notification_status.enabled_channels else 'pill-warn' }}" {% if not notification_status.enabled_channels %}data-i18n="common.disabled"{% endif %}>
+      {{ notification_status.enabled_channels | join(", ") if notification_status.enabled_channels else "Disabled" }}
+    </span>
+  </div>
+
+  <div class="grid-two">
+    <article class="surface-card">
+      <h3 data-i18n="notifications.deliveryStatus">Delivery status</h3>
+      {% if notification_status.latest %}
+      <ul class="flat-list compact-list">
+        <li><strong data-i18n="notifications.latest">Latest:</strong> {{ notification_status.latest.created_at }}</li>
+        <li><strong data-i18n="maintenance.event">Event:</strong> <code>{{ notification_status.latest.event_type }}</code></li>
+        <li><strong data-i18n="notifications.source">Source:</strong> <code>{{ notification_status.latest.source_event_type or "-" }}</code></li>
+        <li><strong data-i18n="maintenance.action">Action:</strong> <code>{{ notification_status.latest.source_action_id or "-" }}</code></li>
+      </ul>
+      {% if notification_status.latest.channels %}
+      <ul class="flat-list compact-list">
+        {% for channel in notification_status.latest.channels %}
+        <li><strong>{{ channel.channel }}:</strong> {{ channel.status }}{% if channel.detail %} - {{ channel.detail }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% else %}
+      <p class="muted" data-i18n="notifications.noDelivery">No notification delivery attempts recorded yet.</p>
+      {% endif %}
+      <p class="muted"><span data-i18n="notifications.duplicateCooldown">Duplicate cooldown:</span> {{ notification_status.duplicate_cooldown_seconds }}s</p>
+      <h4 data-i18n="notifications.eventPolicy">Event policy</h4>
+      <ul class="flat-list compact-list">
+        {% for item in notification_status.event_policy %}
+        <li>
+          <code>{{ item.event_type }}</code>
+          <span class="pill {{ 'pill-good' if item.enabled else 'pill-warn' }}">
+            <span data-i18n="{{ 'common.enabled' if item.enabled else 'common.disabled' }}">{{ "enabled" if item.enabled else "disabled" }}</span>
+          </span>
+          <span class="muted" data-i18n="{{ item.title_i18n }}">{{ item.title }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </article>
+
+    <article class="surface-card">
+      <h3 data-i18n="notifications.testDelivery">Test delivery</h3>
+      <form method="post" action="/notifications/test" class="form-grid">
+        {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+        <input type="hidden" name="request_token" value="{{ request_token }}">
+        <label><span data-i18n="notifications.message">Message</span> <input name="message" value="HostMate notification smoke"></label>
+        <button type="submit" data-i18n="notifications.sendTest">Send test notification</button>
+      </form>
+    </article>
+  </div>
+
+  <form method="post" action="/settings/notifications" class="form-grid">
+    {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+    <input type="hidden" name="request_token" value="{{ request_token }}">
+
+    <label class="checkbox"><input type="checkbox" name="email_enabled" value="true" {% if settings.notification_email_enabled %}checked{% endif %}> <span data-i18n="notifications.enableEmail">Enable email</span></label>
+    <label><span data-i18n="notifications.smtpHost">SMTP host</span> <input name="email_smtp_host" value="{{ settings.notification_email_smtp_host }}"></label>
+    <label><span data-i18n="notifications.smtpPort">SMTP port</span> <input name="email_smtp_port" type="number" min="1" max="65535" value="{{ settings.notification_email_smtp_port }}"></label>
+    <label class="checkbox"><input type="checkbox" name="email_smtp_starttls" value="true" {% if settings.notification_email_smtp_starttls %}checked{% endif %}> STARTTLS</label>
+    <label class="checkbox"><input type="checkbox" name="email_smtp_ssl" value="true" {% if settings.notification_email_smtp_ssl %}checked{% endif %}> <span data-i18n="notifications.smtpSsl">SMTP SSL</span></label>
+    <p class="muted" data-i18n="notifications.emailRequiresTls">Email requires STARTTLS or SMTP SSL. Plaintext SMTP is rejected before settings are saved or mail is sent.</p>
+    <label><span data-i18n="notifications.emailUsername">Email username</span> <input name="email_username" value="{{ settings.notification_email_username }}"></label>
+    <label><span data-i18n="notifications.emailPassword">Email password</span> <input name="email_password" type="password" value="" placeholder="{{ 'configured' if settings.notification_email_password else 'not set' }}" data-i18n-placeholder="{{ 'common.configured' if settings.notification_email_password else 'common.notSet' }}"></label>
+    <label><span data-i18n="notifications.from">From</span> <input name="email_from" value="{{ settings.notification_email_from }}"></label>
+    <label><span data-i18n="notifications.to">To</span> <input name="email_to" value="{{ settings.notification_email_to }}"></label>
+    <label><span data-i18n="notifications.emailEventTypes">Email event routing</span> <input name="email_event_types" value="{{ settings.notification_email_event_types | join(', ') }}"></label>
+
+    <label class="checkbox"><input type="checkbox" name="telegram_enabled" value="true" {% if settings.notification_telegram_enabled %}checked{% endif %}> <span data-i18n="notifications.enableTelegram">Enable Telegram</span></label>
+    <label><span data-i18n="notifications.telegramBotToken">Telegram bot token</span> <input name="telegram_bot_token" type="password" value="" placeholder="{{ 'configured' if settings.notification_telegram_bot_token else 'not set' }}" data-i18n-placeholder="{{ 'common.configured' if settings.notification_telegram_bot_token else 'common.notSet' }}"></label>
+    <label><span data-i18n="notifications.telegramChatId">Telegram chat ID</span> <input name="telegram_chat_id" value="{{ settings.notification_telegram_chat_id }}"></label>
+    <label><span data-i18n="notifications.telegramEventTypes">Telegram event routing</span> <input name="telegram_event_types" value="{{ settings.notification_telegram_event_types | join(', ') }}"></label>
+
+    <label class="checkbox"><input type="checkbox" name="webhook_enabled" value="true" {% if settings.notification_webhook_enabled %}checked{% endif %}> <span data-i18n="notifications.enableWebhook">Enable HTTPS webhook</span></label>
+    <label><span data-i18n="notifications.webhookUrl">Webhook URL</span> <input name="webhook_url" value="" placeholder="{{ 'configured' if settings.notification_webhook_url else 'https://hooks.example.com/hostmate' }}" {% if settings.notification_webhook_url %}data-i18n-placeholder="common.configured"{% endif %}></label>
+    <label><span data-i18n="notifications.webhookSecret">Webhook bearer secret</span> <input name="webhook_secret" type="password" value="" placeholder="{{ 'configured' if settings.notification_webhook_secret else 'not set' }}" data-i18n-placeholder="{{ 'common.configured' if settings.notification_webhook_secret else 'common.notSet' }}"></label>
+    <label><span data-i18n="notifications.webhookEventTypes">Webhook event routing</span> <input name="webhook_event_types" value="{{ settings.notification_webhook_event_types | join(', ') }}"></label>
+    <p class="muted" data-i18n="notifications.webhookPolicy">Webhook delivery is outbound-only. HostMate rejects plaintext, localhost, and private IP webhook URLs.</p>
+
+    <label class="checkbox"><input type="checkbox" name="event_action_executed" value="true" {% if settings.notification_event_action_executed %}checked{% endif %}> <span data-i18n="notifications.eventActionExecuted">Notify action executed</span></label>
+    <label class="checkbox"><input type="checkbox" name="event_action_blocked" value="true" {% if settings.notification_event_action_blocked %}checked{% endif %}> <span data-i18n="notifications.eventActionBlocked">Notify action blocked</span></label>
+    <label class="checkbox"><input type="checkbox" name="event_maintenance_completed" value="true" {% if settings.notification_event_maintenance_completed %}checked{% endif %}> <span data-i18n="notifications.eventMaintenanceCompleted">Notify maintenance completed</span></label>
+    <label class="checkbox"><input type="checkbox" name="event_maintenance_blocked" value="true" {% if settings.notification_event_maintenance_blocked %}checked{% endif %}> <span data-i18n="notifications.eventMaintenanceBlocked">Notify maintenance blocked</span></label>
+    <label><span data-i18n="notifications.duplicateCooldownSeconds">Duplicate cooldown seconds</span> <input name="duplicate_cooldown_seconds" type="number" min="0" max="86400" value="{{ settings.notification_duplicate_cooldown_seconds }}"></label>
+
+    <button type="submit" data-i18n="notifications.save">Save notification settings</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2 data-i18n="audit.title">Maintenance history & audit</h2>
+  {% if audit_entries %}
+  <table class="audit-table">
+    <thead>
+      <tr><th data-i18n="audit.when">When</th><th data-i18n="audit.type">Type</th><th data-i18n="audit.action">Action</th><th data-i18n="audit.summary">Summary</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in audit_entries %}
+      <tr>
+        <td>{{ entry.created_at }}</td>
+        <td>{{ entry.event_type }}</td>
+        <td>{{ entry.action_id or "-" }}</td>
+        <td>{{ entry.summary }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p data-i18n="audit.none">No audit entries yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

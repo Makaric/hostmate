@@ -1,0 +1,867 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Diagnostics</h2>
+  <p class="muted">Facts collected at {{ facts.collected_at.isoformat() }} | State token <code>{{ facts.observation.state_token }}</code></p>
+  {% if ui_notice %}
+  <div class="{{ 'warning-box' if ui_notice.status == 'error' else 'command-preview' }}">
+    <strong>{{ 'Diagnostics stopped' if ui_notice.status == 'error' else 'Diagnostics update' }}</strong>
+    <div>{{ ui_notice.message }}</div>
+  </div>
+  {% endif %}
+  {% if facts.observation.changed_since_last_observation %}
+  <div class="warning-box">
+    <strong>Host state changed since HostMate last observed it.</strong>
+    <ul class="flat-list compact-list">
+      {% for reason in facts.observation.change_reasons %}
+      <li>{{ reason }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+
+<section class="grid-two">
+  <article class="card">
+    <h3>Snapshot summary</h3>
+    <ul class="flat-list compact-list">
+      <li><strong>Host:</strong> <code>{{ facts.host }}</code></li>
+      <li><strong>Distro:</strong> {{ facts.distro.pretty_name }}</li>
+      <li><strong>Mode:</strong> <code>{{ settings.operation_mode.value }}</code></li>
+      <li><strong>Control level:</strong> <code>{{ settings.control_level.value }}</code></li>
+      <li><strong>Pending updates:</strong> {{ facts.package_state.pending_updates }}</li>
+      <li><strong>Reboot required:</strong> {{ "Yes" if facts.package_state.reboot_required else "No" }}</li>
+      <li><strong>Snapshot age:</strong> {{ facts.age_seconds() }}s</li>
+    </ul>
+  </article>
+  <article class="card">
+    <h3>Data flow & egress</h3>
+    <p class="muted">{{ data_flow.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Channels</span>
+        <strong>{{ data_flow.channel_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>External active</span>
+        <strong>{{ data_flow.external_active_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Blocked</span>
+        <strong>{{ data_flow.blocked_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Local-only</span>
+        <strong>{{ data_flow.local_only_count }}</strong>
+      </div>
+    </div>
+    {% if data_flow.channels %}
+    <div class="surface-impact-grid">
+      {% for channel in data_flow.channels %}
+      <article class="surface-card">
+        <div class="action-card-header">
+          <div>
+            <strong>{{ channel.title }}</strong>
+            <div class="muted"><code>{{ channel.channel_id }}</code> | {{ channel.scope }}</div>
+          </div>
+          <span class="pill {% if channel.status == 'active' %}pill-good{% elif channel.status == 'blocked' or channel.status == 'review' %}pill-warn{% elif channel.status == 'local-only' %}pill-neutral{% else %}pill-neutral{% endif %}">
+            {{ channel.status }}
+          </span>
+        </div>
+        <ul class="flat-list compact-list">
+          <li><strong>Destination:</strong> {{ channel.destination }}</li>
+          <li><strong>Transport:</strong> {{ channel.transport }}</li>
+          <li><strong>Encryption:</strong> {{ channel.encryption }}</li>
+          <li><strong>Trigger:</strong> {{ channel.trigger }}</li>
+          <li><strong>Operator action:</strong> {{ channel.operator_action }}</li>
+        </ul>
+        {% if channel.data_sent %}
+        <p><strong>Data categories:</strong> {{ channel.data_sent|join(", ") }}</p>
+        {% endif %}
+        {% if channel.secrets_used %}
+        <p><strong>Secrets used:</strong> {{ channel.secrets_used|join(", ") }}</p>
+        {% endif %}
+        {% if channel.risks %}
+        <div class="warning-box">
+          <ul class="flat-list compact-list">
+            {% for risk in channel.risks %}
+            <li>{{ risk }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Maintenance readiness</h3>
+    <p class="muted">{{ maintenance_readiness.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Status</span>
+        <strong>{{ maintenance_readiness.status }}</strong>
+      </div>
+      <div class="stat">
+        <span>Broad blocked</span>
+        <strong>{{ "Yes" if maintenance_readiness.broad_maintenance_blocked else "No" }}</strong>
+      </div>
+      <div class="stat">
+        <span>Fact age</span>
+        <strong>{{ maintenance_readiness.fact_age_seconds }}s</strong>
+      </div>
+      <div class="stat">
+        <span>Scoped refresh</span>
+        <strong>{{ "Yes" if maintenance_readiness.scoped_metadata_refresh_available else "No" }}</strong>
+      </div>
+    </div>
+    <ul class="flat-list compact-list">
+      <li><strong>Execution mode:</strong> {{ maintenance_readiness.execution_mode }}</li>
+      <li><strong>Control level:</strong> {{ maintenance_readiness.control_level }}</li>
+      <li><strong>Supported for execute:</strong> {{ "Yes" if maintenance_readiness.supported_for_execute else "No" }}</li>
+      <li><strong>Fact stale:</strong> {{ "Yes" if maintenance_readiness.fact_stale else "No" }}</li>
+      <li><strong>Blockers/reviews/watch:</strong> {{ maintenance_readiness.blocker_count }} / {{ maintenance_readiness.review_count }} / {{ maintenance_readiness.watch_count }}</li>
+    </ul>
+    {% if maintenance_readiness.items %}
+    <div class="surface-impact-grid">
+      {% for item in maintenance_readiness.items %}
+      <article class="surface-card">
+        <div class="action-card-header">
+          <div>
+            <strong>{{ item.title }}</strong>
+            <div class="muted"><code>{{ item.readiness_id }}</code></div>
+          </div>
+          <span class="pill {% if item.severity == 'blocked' %}pill-bad{% elif item.severity == 'review' %}pill-warn{% else %}pill-neutral{% endif %}">
+            {{ item.severity }}
+          </span>
+        </div>
+        <p>{{ item.summary }}</p>
+        <p><strong>Do next:</strong> {{ item.operator_action }}</p>
+        {% if item.signals %}
+        <ul class="flat-list compact-list">
+          {% for signal in item.signals %}
+          <li>{{ signal }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No readiness blockers or review items are visible in this snapshot.</p>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Audit health</h3>
+    <p class="muted">{{ audit_health.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Audit rows</span>
+        <strong>{{ audit_health.entry_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Total storage</span>
+        <strong>{{ audit_health.total_storage_bytes }}</strong>
+      </div>
+      <div class="stat">
+        <span>Rejected rows</span>
+        <strong>{{ audit_health.rejected_attempt_rows }}</strong>
+      </div>
+      <div class="stat">
+        <span>Rejected attempts</span>
+        <strong>{{ audit_health.rejected_attempt_total }}</strong>
+      </div>
+    </div>
+    <ul class="flat-list compact-list">
+      <li><strong>Status:</strong> {{ audit_health.status }}</li>
+      <li><strong>Database:</strong> <code>{{ audit_health.db_path }}</code></li>
+      <li><strong>Oldest entry:</strong> {{ audit_health.oldest_entry_at.isoformat() if audit_health.oldest_entry_at else "None" }}</li>
+      <li><strong>Newest entry:</strong> {{ audit_health.newest_entry_at.isoformat() if audit_health.newest_entry_at else "None" }}</li>
+    </ul>
+    {% if audit_health.event_type_counts %}
+    <div class="surface-category-list">
+      {% for event_count in audit_health.event_type_counts[:5] %}
+      <span class="pill pill-neutral">{{ event_count.event_type }}: {{ event_count.count }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if audit_health.notes %}
+    <div class="warning-box">
+      <ul class="flat-list compact-list">
+        {% for note in audit_health.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Host runtime health</h3>
+    <p class="muted">{{ host_health.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Status</span>
+        <strong>{{ host_health.status }}</strong>
+      </div>
+      <div class="stat">
+        <span>Load</span>
+        <strong>{{ host_health.load_status }}</strong>
+      </div>
+      <div class="stat">
+        <span>Memory</span>
+        <strong>{{ host_health.memory_status }}</strong>
+      </div>
+      <div class="stat">
+        <span>Failed units</span>
+        <strong>{{ host_health.failed_unit_count }}</strong>
+      </div>
+    </div>
+    <ul class="flat-list compact-list">
+      <li><strong>Load average:</strong> {{ "%.2f"|format(facts.runtime_health.load_1m) if facts.runtime_health.load_1m is not none else "Unknown" }}, {{ "%.2f"|format(facts.runtime_health.load_5m) if facts.runtime_health.load_5m is not none else "Unknown" }}, {{ "%.2f"|format(facts.runtime_health.load_15m) if facts.runtime_health.load_15m is not none else "Unknown" }}</li>
+      <li><strong>CPU count:</strong> {{ facts.runtime_health.cpu_count or "Unknown" }}</li>
+      <li><strong>Available memory:</strong> {{ "%.1f"|format(facts.runtime_health.memory_available_percent) ~ "%" if facts.runtime_health.memory_available_percent is not none else "Unknown" }}</li>
+      <li><strong>Recent system errors:</strong> {{ host_health.recent_error_count }}</li>
+    </ul>
+    {% if host_health.items %}
+    <div class="surface-impact-grid">
+      {% for item in host_health.items %}
+      <article class="surface-card">
+        <div class="action-card-header">
+          <div>
+            <strong>{{ item.title }}</strong>
+            <div class="muted"><code>{{ item.health_id }}</code></div>
+          </div>
+          <span class="pill {{ 'pill-bad' if item.severity == 'attention' else 'pill-warn' }}">
+            {{ item.severity }}
+          </span>
+        </div>
+        <p>{{ item.summary }}</p>
+        {% if item.signals %}
+        <ul class="flat-list compact-list">
+          {% for signal in item.signals %}
+          <li>{{ signal }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No failed units, resource pressure, or recent system errors are visible in this snapshot.</p>
+    {% endif %}
+    {% if facts.runtime_health.notes %}
+    <div class="warning-box">
+      <ul class="flat-list compact-list">
+        {% for note in facts.runtime_health.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Recent audit trail</h3>
+    <p class="muted">{{ audit_trail.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Returned</span>
+        <strong>{{ audit_trail.total_returned }}</strong>
+      </div>
+      <div class="stat">
+        <span>Executed</span>
+        <strong>{{ audit_trail.action_execute_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Blocked</span>
+        <strong>{{ audit_trail.action_blocked_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Rejected</span>
+        <strong>{{ audit_trail.action_rejected_count }}</strong>
+      </div>
+    </div>
+    {% if audit_trail.items %}
+    <ul class="flat-list compact-list">
+      {% for item in audit_trail.items[:6] %}
+      <li>
+        <strong>{{ item.event_type }}</strong>
+        {% if item.action_id %}<code>{{ item.action_id }}</code>{% endif %}
+        <span class="pill {% if item.severity == 'warning' %}pill-warn{% elif item.severity == 'success' %}pill-good{% else %}pill-neutral{% endif %}">
+          {{ item.severity }}
+        </span>
+        {% if item.repeat_count > 1 %}
+        <span class="pill pill-warn">x{{ item.repeat_count }}</span>
+        {% endif %}
+        <div class="muted">{{ item.created_at.isoformat() }} | {{ item.summary }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No audit events have been recorded yet.</p>
+    {% endif %}
+  </article>
+  <article class="card" id="inbound-review">
+    <h3>Inbound review</h3>
+    <p class="muted">{{ inbound_quarantine.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Quarantine pending</span>
+        <strong>{{ inbound_quarantine.pending_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Reviewed</span>
+        <strong>{{ inbound_quarantine.reviewed_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Intent candidates</span>
+        <strong>{{ inbound_intents.candidate_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Spec drafts</span>
+        <strong>{{ inbound_intent_specs.draft_count }}</strong>
+      </div>
+    </div>
+    <div class="warning-box">
+      <strong>Inbound items stay non-executable.</strong>
+      <p>Reviews can ignore, archive, promote to a local candidate, draft documentation, or review that documentation. They do not map payloads to HostMate actions.</p>
+    </div>
+    {% if inbound_quarantine.items %}
+    <div class="command-preview">
+      <strong>Quarantined payloads</strong>
+      <ul class="flat-list compact-list">
+        {% for item in inbound_quarantine.items[:5] %}
+        <li>
+          <div>
+            <strong>#{{ item.id }} {{ item.kind }}</strong>
+            <span class="pill {{ 'pill-warn' if item.status == 'pending_review' else 'pill-neutral' }}">{{ item.status }}</span>
+          </div>
+          <div class="muted">{{ item.created_at.isoformat() }} | {{ item.payload_bytes }} bytes | keys: {{ item.top_level_keys|join(", ") if item.top_level_keys else "none" }}</div>
+          {% if item.payload_sha256 %}<div class="muted">sha256 <code>{{ item.payload_sha256[:16] }}</code></div>{% endif %}
+          {% if item.status == "pending_review" %}
+          <div class="action-controls">
+            {% for decision in ["ignore", "archive", "promote_intent"] %}
+            <form method="post" action="/inbound/review">
+              {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+              <input type="hidden" name="request_token" value="{{ request_token }}">
+              <input type="hidden" name="entry_id" value="{{ item.id }}">
+              <input type="hidden" name="decision" value="{{ decision }}">
+              <button type="submit">{{ decision }}</button>
+            </form>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p><strong>Decision:</strong> {{ item.decision or "reviewed" }}</p>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if inbound_intents.items %}
+    <div class="command-preview">
+      <strong>Promoted intent candidates</strong>
+      {% for item in inbound_intents.items[:4] %}
+      <form method="post" action="/inbound/intents/spec" class="form-grid">
+        {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+        <input type="hidden" name="request_token" value="{{ request_token }}">
+        <input type="hidden" name="candidate_entry_id" value="{{ item.id }}">
+        <label>Candidate <input value="#{{ item.id }} {{ item.kind }} from quarantine #{{ item.source_quarantine_entry_id }}" disabled></label>
+        <label>Title <input name="title" maxlength="128" required></label>
+        <label>Goal <input name="goal" maxlength="512" required></label>
+        <label>Constraints <input name="constraints" maxlength="512" value="No execution or action mapping."></label>
+        <button type="submit">Draft local spec</button>
+      </form>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if inbound_intent_specs.items %}
+    <div class="command-preview">
+      <strong>Safe-intent spec drafts</strong>
+      {% for item in inbound_intent_specs.items[:5] %}
+      <div class="command-preview">
+        <div class="action-card-header">
+          <div>
+            <strong>#{{ item.id }} {{ item.title }}</strong>
+            <div class="muted">{{ item.kind }} | candidate #{{ item.candidate_entry_id }}</div>
+          </div>
+          <span class="pill {{ 'pill-good' if item.review_decision == 'accepted_documentation' else 'pill-warn' }}">{{ item.status }}</span>
+        </div>
+        <p>{{ item.goal }}</p>
+        {% if item.constraints %}<p><strong>Constraints:</strong> {{ item.constraints }}</p>{% endif %}
+        <p><strong>Execution enabled:</strong> {{ "Yes" if item.execution_enabled else "No" }}</p>
+        {% if not item.review_decision %}
+        <div class="action-controls">
+          {% for decision in ["accepted_documentation", "needs_changes"] %}
+          <form method="post" action="/inbound/intents/spec/review">
+            {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+            <input type="hidden" name="request_token" value="{{ request_token }}">
+            <input type="hidden" name="draft_entry_id" value="{{ item.id }}">
+            <input type="hidden" name="decision" value="{{ decision }}">
+            <input type="hidden" name="notes" value="">
+            <button type="submit">{{ decision }}</button>
+          </form>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p><strong>Review decision:</strong> {{ item.review_decision }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Package awareness</h3>
+    <p class="muted">{{ package_awareness.headline }}</p>
+    <ul class="flat-list compact-list">
+      <li><strong>Last package activity:</strong> {{ package_awareness.last_package_activity_at.isoformat() if package_awareness.last_package_activity_at else "Unknown" }}</li>
+      <li><strong>Last APT metadata refresh:</strong> {{ package_awareness.last_apt_metadata_refresh_at.isoformat() if package_awareness.last_apt_metadata_refresh_at else "Unknown" }}</li>
+      <li><strong>Pending updates:</strong> {{ package_awareness.pending_updates }}</li>
+      <li><strong>Reboot required:</strong> {{ "Yes" if package_awareness.reboot_required else "No" }}</li>
+    </ul>
+    {% if package_awareness.latest_change_entry %}
+    <div class="command-preview">
+      <strong>Latest package change</strong>
+      <ul class="flat-list compact-list">
+        <li><strong>When:</strong> {{ package_awareness.latest_change_entry.timestamp or "Unknown" }}</li>
+        <li><strong>Source:</strong> {{ package_awareness.latest_change_entry.source }}</li>
+        <li><strong>Summary:</strong> {{ package_awareness.latest_change_entry.summary }}</li>
+      </ul>
+    </div>
+    {% endif %}
+    {% if package_awareness.latest_history_entry %}
+    <div class="command-preview">
+      <strong>Latest apt history entry</strong>
+      <ul class="flat-list compact-list">
+        <li><strong>Start:</strong> {{ package_awareness.latest_history_entry.start_at or "Unknown" }}</li>
+        <li><strong>End:</strong> {{ package_awareness.latest_history_entry.end_at or "Unknown" }}</li>
+        <li><strong>Command:</strong> <code>{{ package_awareness.latest_history_entry.commandline or "Unknown" }}</code></li>
+        <li><strong>Requested by:</strong> {{ package_awareness.latest_history_entry.requested_by or "Unknown" }}</li>
+      </ul>
+      {% if package_awareness.latest_history_entry.actions %}
+      <ul class="flat-list compact-list">
+        {% for action in package_awareness.latest_history_entry.actions %}
+        <li>{{ action }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if package_awareness.notes %}
+    <div class="warning-box">
+      <ul class="flat-list compact-list">
+        {% for note in package_awareness.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Surface policy snapshot</h3>
+    <p class="muted">{{ surface_posture.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Present surfaces</span>
+        <strong>{{ surface_posture.total_present }}</strong>
+      </div>
+      <div class="stat">
+        <span>Active surfaces</span>
+        <strong>{{ surface_posture.active_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Surface-blocked actions</span>
+        <strong>{{ surface_posture.blocked_actions|length }}</strong>
+      </div>
+      <div class="stat">
+        <span>Surface-neutral actions</span>
+        <strong>{{ surface_posture.unaffected_actions|length }}</strong>
+      </div>
+    </div>
+    {% if surface_posture.active_surfaces %}
+    <p><strong>Active now:</strong> {{ surface_posture.active_surfaces|join(", ") }}</p>
+    {% endif %}
+    {% if surface_posture.categories %}
+    <div class="surface-category-list">
+      {% for category in surface_posture.categories %}
+      <span class="pill pill-neutral">
+        {{ category.category }}: {{ category.active_count }}/{{ category.present_count }} active
+      </span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Update review</h3>
+    <p class="muted">{{ update_review.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Pending updates</span>
+        <strong>{{ update_review.pending_updates }}</strong>
+      </div>
+      <div class="stat">
+        <span>Detailed items</span>
+        <strong>{{ update_review.detailed_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Adjacent-sensitive</span>
+        <strong>{{ update_review.adjacent_sensitive_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Ordinary</span>
+        <strong>{{ update_review.ordinary_count }}</strong>
+      </div>
+    </div>
+    {% if update_review.items %}
+    <div class="surface-impact-grid">
+      {% for item in update_review.items %}
+      <article class="surface-card">
+        <div class="action-card-header">
+          <div>
+            <strong>{{ item.package }}</strong>
+            <div class="muted">{{ item.current_version or "unknown" }} -> {{ item.candidate_version or "unknown" }}</div>
+          </div>
+          <span class="pill {% if item.related_surfaces %}pill-warn{% else %}pill-neutral{% endif %}">
+            {{ item.priority }}
+          </span>
+        </div>
+        <p>{{ item.summary }}</p>
+        <ul class="flat-list compact-list">
+          {% if item.source_channel %}
+          <li><strong>Channel:</strong> {{ item.source_channel }}</li>
+          {% endif %}
+          {% if item.architecture %}
+          <li><strong>Architecture:</strong> {{ item.architecture }}</li>
+          {% endif %}
+          {% if item.related_surfaces %}
+          <li><strong>Related surfaces:</strong> {{ item.related_surfaces|join(", ") }}</li>
+          {% endif %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No package-level pending update detail is visible in this snapshot.</p>
+    {% endif %}
+    {% if update_review.detail_gap %}
+    <div class="warning-box">
+      <p>Package detail is incomplete in this snapshot. Use package-awareness and a direct package-manager review before you assume the queue is fully described.</p>
+    </div>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h3>Maintenance decision</h3>
+    <p class="muted">{{ maintenance_decision.headline }}</p>
+    <div class="stat-grid compact-stat-grid">
+      <div class="stat">
+        <span>Candidates</span>
+        <strong>{{ maintenance_decision.maintenance_candidate_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Manual review</span>
+        <strong>{{ maintenance_decision.manual_review_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Access-critical</span>
+        <strong>{{ maintenance_decision.access_critical_count }}</strong>
+      </div>
+      <div class="stat">
+        <span>Adjacent-sensitive</span>
+        <strong>{{ maintenance_decision.adjacent_sensitive_count }}</strong>
+      </div>
+    </div>
+    {% if maintenance_decision.items %}
+    <div class="surface-impact-grid">
+      {% for item in maintenance_decision.items %}
+      <article class="surface-card">
+        <div class="action-card-header">
+          <div>
+            <strong>{{ item.package }}</strong>
+            <div class="muted">{{ item.current_version or "unknown" }} -> {{ item.candidate_version or "unknown" }}</div>
+          </div>
+          <span class="pill {% if item.decision == 'manual-review' %}pill-warn{% else %}pill-neutral{% endif %}">
+            {{ item.decision }}
+          </span>
+        </div>
+        <p>{{ item.summary }}</p>
+        <ul class="flat-list compact-list">
+          {% if item.related_surfaces %}
+          <li><strong>Related surfaces:</strong> {{ item.related_surfaces|join(", ") }}</li>
+          {% endif %}
+          {% if item.access_impacts %}
+          <li><strong>Access impact:</strong> {{ item.access_impacts|join(", ") }}</li>
+          {% endif %}
+          {% for reason in item.rationale %}
+          <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No package-level maintenance decisions are visible in this snapshot.</p>
+    {% endif %}
+    {% if maintenance_decision.notes %}
+    <div class="warning-box">
+      <ul class="flat-list compact-list">
+        {% for note in maintenance_decision.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <h3>Adjacent guidance</h3>
+  <p class="muted">{{ adjacent_guidance.headline }}</p>
+  <div class="stat-grid compact-stat-grid">
+    <div class="stat">
+      <span>Action-required</span>
+      <strong>{{ adjacent_guidance.action_required_count }}</strong>
+    </div>
+    <div class="stat">
+      <span>Caution</span>
+      <strong>{{ adjacent_guidance.caution_count }}</strong>
+    </div>
+    <div class="stat">
+      <span>Protective</span>
+      <strong>{{ adjacent_guidance.protective_count }}</strong>
+    </div>
+  </div>
+  {% if adjacent_guidance.items %}
+  <div class="surface-impact-grid">
+    {% for item in adjacent_guidance.items %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ item.title }}</strong>
+          {% if item.related_surfaces %}
+          <div class="muted">{{ item.related_surfaces|join(", ") }}</div>
+          {% endif %}
+        </div>
+        <span class="pill {% if item.severity == 'action-required' %}pill-bad{% elif item.severity == 'caution' %}pill-warn{% else %}pill-good{% endif %}">
+          {{ item.severity }}
+        </span>
+      </div>
+      <p>{{ item.summary }}</p>
+      {% if item.rationale %}
+      <ul class="flat-list compact-list">
+        {% for reason in item.rationale %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Current adjacent surfaces do not need extra guidance beyond the existing posture and package-awareness reports.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3>Operator proposals</h3>
+  <p class="muted">{{ adjacent_proposals.headline }}</p>
+  <div class="stat-grid compact-stat-grid">
+    <div class="stat">
+      <span>Urgent</span>
+      <strong>{{ adjacent_proposals.urgent_count }}</strong>
+    </div>
+    <div class="stat">
+      <span>Review</span>
+      <strong>{{ adjacent_proposals.review_count }}</strong>
+    </div>
+    <div class="stat">
+      <span>Watch</span>
+      <strong>{{ adjacent_proposals.watch_count }}</strong>
+    </div>
+  </div>
+  {% if adjacent_proposals.items %}
+  <div class="surface-impact-grid">
+    {% for item in adjacent_proposals.items %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ item.title }}</strong>
+          <div class="muted"><code>{{ item.proposal_id }}</code></div>
+        </div>
+        <span class="pill {% if item.priority == 'urgent' %}pill-bad{% elif item.priority == 'review' %}pill-warn{% else %}pill-good{% endif %}">
+          {{ item.priority }}
+        </span>
+      </div>
+      <p>{{ item.summary }}</p>
+      <p><strong>Operator action:</strong> {{ item.operator_action }}</p>
+      {% if item.signals %}
+      <ul class="flat-list compact-list">
+        {% for signal in item.signals %}
+        <li>{{ signal }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Current diagnostics do not trigger additional operator proposals beyond the guidance already shown above.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3>HostMate boundaries</h3>
+  {% if surface_posture.boundary_notes %}
+  <ul class="flat-list compact-list">
+    {% for note in surface_posture.boundary_notes %}
+    <li>{{ note }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No adjacency boundaries were detected in this snapshot.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3>Action impact from current surfaces</h3>
+  {% if surface_posture.blocked_actions or surface_posture.caution_actions %}
+  <div class="surface-impact-grid">
+    {% for impact in surface_posture.blocked_actions %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ impact.title }}</strong>
+          <div class="muted"><code>{{ impact.action_id }}</code></div>
+        </div>
+        <span class="pill pill-bad">Surface-blocked</span>
+      </div>
+      <p>{{ impact.summary }}</p>
+      {% if impact.blocked_reasons %}
+      <div class="warning-box">
+        <ul class="flat-list compact-list">
+          {% for reason in impact.blocked_reasons %}
+          <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if impact.notes %}
+      <ul class="flat-list compact-list">
+        {% for note in impact.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+    {% for impact in surface_posture.caution_actions %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ impact.title }}</strong>
+          <div class="muted"><code>{{ impact.action_id }}</code></div>
+        </div>
+        <span class="pill pill-warn">Caution</span>
+      </div>
+      <p>{{ impact.summary }}</p>
+      {% if impact.notes %}
+      <ul class="flat-list compact-list">
+        {% for note in impact.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Current detected surfaces are not adding extra policy pressure to the bounded action catalog.</p>
+  {% endif %}
+  {% if surface_posture.unaffected_actions %}
+  <p class="muted">Surface-neutral actions right now: {{ surface_posture.unaffected_actions | map(attribute="title") | join(", ") }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3>Detected host surfaces</h3>
+  {% if facts.detected_surfaces %}
+  <div class="surface-list">
+    {% for surface in facts.detected_surfaces %}
+    <article class="surface-card">
+      <div class="action-card-header">
+        <div>
+          <strong>{{ surface.title }}</strong>
+          <div class="muted">{{ surface.category }}</div>
+        </div>
+        <span class="pill {{ 'pill-good' if surface.active else 'pill-warn' }}">
+          {{ "Active" if surface.active else "Present" }}
+        </span>
+      </div>
+      {% if surface.details %}
+      <ul class="flat-list compact-list">
+        {% for detail in surface.details %}
+        <li>{{ detail }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if surface.summary %}
+      <p><strong>Summary:</strong> {{ surface.summary }}</p>
+      {% endif %}
+      {% if surface.resources %}
+      <div class="command-preview">
+        <strong>Observed resources</strong>
+        <ul class="flat-list compact-list">
+          {% for resource in surface.resources %}
+          <li>
+            <strong>{{ resource.title }}</strong>
+            {% if resource.status %}
+            · {{ resource.status }}
+            {% endif %}
+            {% if resource.details %}
+            <ul class="flat-list compact-list">
+              {% for detail in resource.details %}
+              <li>{{ detail }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if surface.units %}
+      <div class="command-preview">
+        <strong>Observed units</strong>
+        <ul class="flat-list compact-list">
+          {% for unit in surface.units %}
+          {% if unit.present %}
+          <li><code>{{ unit.unit }}</code> · enabled {{ unit.enabled_state }} · active {{ unit.active_state }}</li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if surface.interference_notes %}
+      <div class="warning-box">
+        <ul class="flat-list compact-list">
+          {% for note in surface.interference_notes %}
+          <li>{{ note }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No external host surfaces were detected in the current snapshot.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <details class="details-panel">
+    <summary>Raw fact snapshot</summary>
+    <pre>{{ facts.model_dump_json(indent=2) }}</pre>
+  </details>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{
+  "excluded_count": 25,
+  "excluded_paths": [
+    "docs/beta-freeze-manifest.json",
+    "docs/beta-release.md",
+    "docs/private-beta-handoff.md",
+    "docs/private-release-collaborator-handoff.md",
+    "docs/public-readiness/live-evidence-decision-2026-05-16.json",
+    "docs/real-world-vps-trial-report.md",
+    "docs/real-world-vps-trial.md",
+    "docs/release-candidate.md",
+    "docs/release-validation.md",
+    "docs/remote-browser-access.md",
+    "docs/trials/2026-04-26-clean-beta-reinstall-smoke.md",
+    "docs/trials/2026-04-26-vps-149-preflight.md",
+    "docs/trials/2026-04-26-vps-45-real-host-install.md",
+    "docs/trials/2026-04-27-lab-readiness-post-freeze.md",
+    "docs/trials/2026-04-27-vps-45-private-beta-reinstall-0.1.0-78.md",
+    "docs/trials/2026-04-27-vps-45-private-beta-reinstall-0.1.0-79.md",
+    "docs/trials/2026-04-27-vps-45-private-beta-reinstall.md",
+    "docs/trials/2026-04-27-vps-45-upgrade-0.1.0-74.md",
+    "docs/trials/2026-04-28-vps-45-private-beta-reinstall-0.1.0-80.md",
+    "docs/trials/2026-04-28-vps-45-private-beta-reinstall-0.1.0-81.md",
+    "docs/trials/2026-04-28-vps-45-private-beta-reinstall-0.1.0-82.md",
+    "docs/trials/2026-04-28-vps-45-private-beta-reinstall-0.1.0-83.md",
+    "docs/trials/2026-05-16-vps-38-focused-runtime-permissions-0.1.0-92.md",
+    "docs/trials/2026-05-16-vps-38-private-beta-reinstall-0.1.0-92.md",
+    "docs/trials/2026-05-21-vps-45-wave-a-validation-0.1.0-93.md"
+  ],
+  "included_count": 160,
+  "included_generated_paths": [
+    "docs/public-readiness/public-export-decision.json"
+  ],
+  "output_dir": "/tmp/hostmate-public-export-repo",
+  "public_export_repo_command": ".venv/bin/python scripts/prepare_public_export_repo.py --output-dir <export-repo-dir>",
+  "public_export_validation_command": ".venv/bin/python scripts/validate_public_export.py --export-root <export-dir> --fail-if-invalid",
+  "public_publish_guard_command": ".venv/bin/python scripts/public_publish_guard.py --confirm-license --confirm-readme-positioning --confirm-private-assets-excluded --confirm-security-policy --confirm-sanitized-export-only --fail-if-blocked",
+  "public_readiness_command": ".venv/bin/python scripts/public_readiness_report.py --repo-root <export-dir> --secret-scan-evidence docs/public-readiness/gitleaks-history-2026-05-16.json --evidence-decision docs/public-readiness/public-export-decision.json --fail-if-not-ready",
+  "public_replacement_count": 5,
+  "public_replacement_targets": [
+    "198.51.100.155",
+    "203.0.113.149",
+    "203.0.113.38",
+    "203.0.113.45",
+    "hostmate.example.invalid"
+  ],
+  "public_visibility_evidence_refresh_command": ".venv/bin/python scripts/refresh_public_visibility_evidence.py --output-dir <export-repo-dir> --secret-scan-mode docker --evidence-output docs/public-readiness/public-visibility-gate-2026-05-16.json --fail-if-blocked",
+  "public_visibility_gate_command": ".venv/bin/python scripts/public_visibility_gate.py --output-dir <export-repo-dir> --secret-scan-mode docker --require-live-secret-scan --report-output <gate-report-json> --fail-if-blocked",
+  "schema": "hostmate.public-export.v1",
+  "source_repo": "/home/codex/dev/projects/hostmate"
+}

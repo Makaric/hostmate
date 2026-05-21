@@ -1,0 +1,59 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        if ! id hostmate >/dev/null 2>&1; then
+            adduser --system --home /var/lib/hostmate --group hostmate
+        fi
+
+        install -d -m 0755 -o root -g root /opt/hostmate
+        install -d -m 0750 -o hostmate -g hostmate /var/lib/hostmate
+        install -d -m 0750 -o hostmate -g hostmate /var/log/hostmate
+        install -d -m 0770 -o root -g hostmate /etc/hostmate
+
+        if command -v python3 >/dev/null 2>&1; then
+            runtime_link="/opt/hostmate/venv"
+            runtime_root="/opt/hostmate/venvs"
+            runtime_id="$(date +%s)-$$"
+            version_dir="$runtime_root/$runtime_id"
+            old_target=""
+
+            install -d -o root -g root "$runtime_root"
+            if [ -L "$runtime_link" ]; then
+                old_target="$(readlink -f "$runtime_link" || true)"
+            elif [ -d "$runtime_link" ]; then
+                rm -rf "$runtime_link"
+            fi
+
+            python3 -m venv "$version_dir"
+            "$version_dir/bin/pip" install --disable-pip-version-check --no-cache-dir --no-index --find-links=/usr/share/hostmate/wheels 'hostmate[llm]==0.1.0'
+
+            rm -rf "$runtime_link"
+            ln -s "$version_dir" "$runtime_link"
+
+            if [ -n "$old_target" ] && [ "$old_target" != "$version_dir" ] && [ -d "$old_target" ]; then
+                rm -rf "$old_target"
+            fi
+        fi
+
+        if [ -f /etc/hostmate/config.yaml ]; then
+            chown hostmate:hostmate /etc/hostmate/config.yaml || true
+            chmod 0600 /etc/hostmate/config.yaml || true
+        fi
+
+        for audit_path in /var/lib/hostmate/audit.sqlite3 /var/lib/hostmate/audit.sqlite3-shm /var/lib/hostmate/audit.sqlite3-wal /var/lib/hostmate/facts-state.json; do
+            if [ -e "$audit_path" ]; then
+                chown hostmate:hostmate "$audit_path" || true
+                chmod 0660 "$audit_path" || true
+            fi
+        done
+
+        if command -v systemctl >/dev/null 2>&1; then
+            systemctl enable --now hostmate-exec.socket >/dev/null 2>&1 || true
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+echo "HostMate installed. Start the web UI and finish onboarding at http://127.0.0.1:8765"

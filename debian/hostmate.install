@@ -1,0 +1,12 @@
+systemd/hostmate-web.service lib/systemd/system/
+systemd/hostmate-exec.socket lib/systemd/system/
+systemd/hostmate-exec@.service lib/systemd/system/
+systemd/hostmate-request@.service lib/systemd/system/
+systemd/hostmate-maintenance.service lib/systemd/system/
+systemd/hostmate-maintenance.timer lib/systemd/system/
+logrotate/hostmate etc/logrotate.d/
+debian/.wheelhouse/* usr/share/hostmate/wheels/
+scripts/install.sh usr/share/hostmate/
+scripts/uninstall.sh usr/share/hostmate/
+templates/* usr/share/hostmate/templates/
+static/* usr/share/hostmate/static/

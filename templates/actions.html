@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2 data-i18n="actions.title">Typed actions</h2>
+  <p class="muted" data-i18n="actions.subtitle">HostMate now exposes a preview-first path: inspect preflight, planned commands, and warnings before approving execution.</p>
+  <p class="muted"><span data-i18n="common.factsCollectedAt">Facts collected at</span> {{ facts.collected_at.isoformat() }} | <span data-i18n="common.stateToken">State token</span> <code>{{ facts.observation.state_token }}</code></p>
+  {% if ui_notice %}
+  <div class="{{ 'warning-box' if ui_notice.status == 'error' else 'command-preview' }}">
+    <strong data-i18n="{{ 'actions.noticeStopped' if ui_notice.status == 'error' else 'actions.noticeUpdate' }}">{{ 'Action stopped' if ui_notice.status == 'error' else 'Action update' }}</strong>
+    <div>{{ ui_notice.message }}</div>
+  </div>
+  {% endif %}
+  <div class="action-list">
+    {% for preview in action_previews.values() %}
+    <article class="action-card">
+      <div class="action-card-header">
+        <div>
+          <h3>{{ preview.title }}</h3>
+          <p>{{ preview.description }}</p>
+        </div>
+        <span class="pill {{ 'pill-good' if preview.preflight and preview.preflight.ok else 'pill-warn' }}" data-i18n="{{ 'actions.preflightOk' if preview.preflight and preview.preflight.ok else 'actions.needsAttention' }}">
+          {{ "Preflight OK" if preview.preflight and preview.preflight.ok else "Needs attention" }}
+        </span>
+      </div>
+      <p class="muted">{{ preview.confirmation_text }}</p>
+      {% if preview.stale_state_warning %}
+      <div class="warning-box">
+        <strong>{{ preview.stale_state_warning }}</strong>
+        {% if preview.state_change_reasons %}
+        <ul class="flat-list compact-list">
+          {% for reason in preview.state_change_reasons %}
+          <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% if preview.notes %}
+      <ul class="flat-list compact-list">
+        {% for note in preview.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if preview.execution_blocked_reasons %}
+      <div class="warning-box">
+        <strong data-i18n="actions.executionBlocked">Execution blocked right now:</strong>
+        <ul class="flat-list compact-list">
+          {% for reason in preview.execution_blocked_reasons %}
+          <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="command-preview">
+        <h4 data-i18n="actions.plannedCommands">Planned commands</h4>
+        <ul class="flat-list compact-list">
+          {% for planned in preview.planned_commands %}
+          <li>
+            <code>{{ planned.command | join(" ") }}</code>
+            {% if planned.summary %}<div class="muted">{{ planned.summary }}</div>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="action-controls">
+        <form method="post" action="/actions/{{ preview.action_id }}/request">
+          {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+          <input type="hidden" name="request_token" value="{{ request_token }}">
+          <input type="hidden" name="observed_state_token" value="{{ preview.observed_state_token }}">
+          <button type="submit" data-i18n="actions.recordRequest">Record request</button>
+        </form>
+        <form method="post" action="/actions/{{ preview.action_id }}/execute">
+          {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+          <input type="hidden" name="confirmed" value="true">
+          <input type="hidden" name="request_token" value="{{ request_token }}">
+          <input type="hidden" name="observed_state_token" value="{{ preview.observed_state_token }}">
+          <input type="hidden" name="approval_token" value="{{ preview.approval_token }}">
+          <button type="submit" {% if not preview.can_execute %}disabled{% endif %} data-i18n="actions.approveExecute">
+            Approve & execute
+          </button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if settings.operation_mode.value != "execute" %}
+  <p class="warning" data-i18n="actions.executionDisabled">Execution stays disabled until HostMate runs in execute mode, but preview and request recording still work.</p>
+  {% endif %}
+</section>
+{% endblock %}

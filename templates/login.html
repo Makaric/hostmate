@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="panel">
+    <h2>Operator login</h2>
+    {% if password_configured %}
+      <form method="post" action="/login" class="form-grid">
+        <label>Password <input name="password" type="password" autocomplete="current-password" autofocus></label>
+        <button type="submit">Sign in</button>
+      </form>
+    {% else %}
+      <p class="muted">Admin password is not configured.</p>
+    {% endif %}
+  </section>
+{% endblock %}

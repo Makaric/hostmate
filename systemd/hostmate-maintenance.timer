@@ -1,0 +1,12 @@
+[Unit]
+Description=Run HostMate maintenance every 72 hours by default
+
+[Timer]
+OnBootSec=10m
+OnUnitActiveSec=72h
+Persistent=true
+Unit=hostmate-maintenance.service
+
+[Install]
+WantedBy=timers.target
+
