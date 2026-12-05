@@ -23,17 +23,17 @@ HostMate detects adjacent stacks and **does not take them over**. Coolify, Hesti
 
 Every mutation goes through the same boundary: typed action → preview → operator approval → execute → audit. The audit log records blocked attempts and rejected requests too, not just successes.
 
-## 60-second install
+## Installation: private beta or public source
 
-```bash
-sudo dpkg -i ./hostmate_0.1.0-93_amd64.deb
-sudo apt-get install -f -y
-sudo hostmate-doctor       # local posture check, must say "pass"
-sudo -u hostmate /usr/bin/hostmate-auth set-password
-sudo systemctl start hostmate-web.service
-```
+**Private beta package:** If you already have an authorized `.deb` for your
+architecture, use the [install quickstart](docs/install-quickstart.md) for
+preflight, installation, and first startup.
 
-Then reach the UI at `http://127.0.0.1:8765`. For HTTPS over the public internet, follow [Remote mode quickstart](docs/remote-mode-quickstart.md) — Caddy + auto-TLS + auth-required.
+**Public source preview:** This repository does not include the private beta
+package. Start with [Local development](#local-development) to work from source.
+To use the package-based quickstart from a public checkout, build a local Debian
+package first; see [Debian package direction](#debian-package-direction) for
+packaging context.
 
 ## Documentation
 
